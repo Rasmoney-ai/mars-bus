@@ -9,7 +9,7 @@ import { RENDER, SEATS, NARRATION, NETWORK, ARRIVAL } from './config.js';
 import { Path, ROUTE } from './route.js';
 import { Timeline, smooth } from './timeline.js';
 import { createWorld } from './terrain.js';
-import { Bus, buildSeat, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
+import { Bus, buildSeat, floorY, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
 import { Arrival } from './arrival.js';
 import { PassengerView } from './passengers.js';
 import { PassengerSimulation } from './simulated.js';
@@ -109,7 +109,8 @@ bus.group.add(arrival.group);
 const arrivalState = { background: new THREE.Color(), fog: world.fog, world: true, engine: 0 };
 const landerPose = {
   x: world.layout.lander.x, z: world.layout.lander.z,
-  y: world.terrain.heightAt(world.layout.lander.x, world.layout.lander.z),
+  // The craft's deck stands higher above the ground than the bus floor.
+  y: world.terrain.heightAt(world.layout.lander.x, world.layout.lander.z) + Math.max(0, ARRIVAL.deckHeight - floorY()),
   heading: timeline.poseAt(ARRIVAL.seconds).heading, s: 0, v: 0,
 };
 let arrivalShown = null;

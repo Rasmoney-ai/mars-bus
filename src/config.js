@@ -77,6 +77,7 @@ export const ARRIVAL = {
   // its own window. Every pupil sits in the same place (the one facing Mars);
   // the others are placed around the ring from there, by seat number.
   ringRadius: 2.0,          // from the centre of the craft to each passenger's head (m)
+  deckHeight: 1.4,          // the craft's deck above the ground after landing (m)
   // The speak for the arrival (Rasmus' recording with music), the same
   // whatever guide voice is chosen. Played as it is, without the bus
   // loudspeaker sound.

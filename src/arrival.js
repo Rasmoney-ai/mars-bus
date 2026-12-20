@@ -1,21 +1,25 @@
-// The arrival before the bus ride: the pupils sit in a landing craft (the
-// same ten seats as in the bus) that approaches Mars, enters the atmosphere
-// and lands at the landing site, next to where the bus waits.
+// The arrival before the bus ride: the pupils sit in a landing craft that
+// approaches Mars, enters the atmosphere and lands at the landing site, next
+// to where the bus waits. Inside the round craft the ten seats stand in a
+// ring, backs to the centre, each at its own window. The craft is built
+// around your own seat, so everyone looks out at Mars (see cabin.js).
 //
 // Comfort: the cabin never moves relative to the pupils. Only the view
 // outside changes (Mars growing, glow and dust, the landing site appearing).
 //
 // Contract (main.js uses only this):
-//   const arrival = new Arrival(seats);   // seats: buildSeats() from bus.js
-//   bus.group.add(arrival.group);         // bus-local coordinates, floor at floorY()
+//   const arrival = new Arrival(seat);    // seat: buildSeat() from bus.js (one seat)
+//   bus.group.add(arrival.group);         // placed at your seat's origin by main.js:
+//                                         // floor y = 0 under your head, facing -z,
+//                                         // ring centre at (0, 0, ARRIVAL.ringRadius)
 //   arrival.update(time, state);          // time: seconds since the arrival began
 //     fills state.background (THREE.Color), state.fog (a THREE.Fog, never null),
 //     state.world (true: show the Mars landscape outside), state.engine (0..1)
 //
 // Like everything else, the picture is a pure function of `time`.
 //
-// The parts (in src/arrival/): the cabin of the craft (cabin.js), its two
-// screens (display.js), Mars from orbit (planet.js), and the stars, Sun,
+// The parts (in src/arrival/): the cabin and the ring of seats (cabin.js),
+// its screens (display.js), Mars from orbit (planet.js), and the stars, Sun,
 // entry glow, dust and dust motes (outside.js).
 //
 // The story, with the times from ARRIVAL in config.js:
@@ -28,8 +32,7 @@
 
 import * as THREE from 'three';
 import { ARRIVAL, WORLD } from './config.js';
-import { floorY } from './bus.js';
-import { buildCabin, buildSunPatches, screenLayout } from './arrival/cabin.js';
+import { buildCabin, buildSeatRing, buildSunPatches, screenLayout } from './arrival/cabin.js';
 import { Displays } from './arrival/display.js';
 import { buildPlanet, CANYON_LON } from './arrival/planet.js';
 import { buildStars, buildSun, buildDustDome, buildPlasma, buildMotes, MOTE_SPAN } from './arrival/outside.js';
@@ -59,7 +62,7 @@ const LOOK = {
   // a little above eye height, so it shows over the heads in front.
   limbStart: 9,
   limbEnd: 9,
-  azimuth: 25,             // degrees, + = to the right
+  azimuth: 16,             // degrees, + = to the right (inside your window)
   renderDistance: 2000,    // where the planet's centre is drawn (m)
   spinPerSecond: 0.009,    // radians per second
   tilt: 0.25,              // the planet's axis tilted a little (radians)
@@ -77,12 +80,12 @@ const LOOK = {
 };
 
 export class Arrival {
-  constructor(seats) {
+  constructor(seat) {
     this.group = new THREE.Group();
     this.group.name = 'arrival';
-    const F = floorY();
 
     // --- Inside: seats and cabin ----------------------------------------
+    const seats = buildSeatRing(seat);
     this.group.add(seats);
     // The seats are lit like the cabin and not fogged (the cabin air is clear).
     this.seatMaterials = [];
@@ -98,25 +101,21 @@ export class Arrival {
     const cabin = buildCabin();
     this.cabinMaterial = cabin.material;
     this.cabinTriangles = cabin.triangles;
-    const lift = new THREE.Matrix4().makeTranslation(0, F, 0);
-    cabin.mesh.matrix.copy(lift);
     this.group.add(cabin.mesh);
 
     // Sunlight falling in through the windows while in space.
     this.sunPatches = buildSunPatches(LOOK.sun);
-    this.sunPatches.mesh.matrix.copy(lift);
     this.group.add(this.sunPatches.mesh);
 
     this.displays = new Displays();
     const screens = this.displays.buildMesh(screenLayout());
-    screens.matrix.copy(lift);
     this.group.add(screens);
 
     // --- Outside --------------------------------------------------------
-    // Everything outside is centred on the cabin.
+    // Everything outside is centred on the cabin (the centre of the ring).
     this.outside = new THREE.Group();
     this.outside.name = 'arrival-outside';
-    this.outside.position.set(0, F + 1.2, -0.6);
+    this.outside.position.set(0, 1.2, ARRIVAL.ringRadius);
     this.group.add(this.outside);
 
     const stars = buildStars();
@@ -194,7 +193,7 @@ export class Arrival {
       this.stars.material.opacity = fadeStars;
       this.sun.material.opacity = fadeStars;
     }
-    const sunlight = 0.32 * (1 - smooth(entry - 5, entry, time));
+    const sunlight = 0.2 * (1 - smooth(entry - 5, entry, time));
     this.sunPatches.material.opacity = sunlight;
     this.sunPatches.mesh.visible = sunlight > 0.002;
 

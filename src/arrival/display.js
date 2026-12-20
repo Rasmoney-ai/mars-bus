@@ -1,5 +1,7 @@
-// The two screens of the landing craft (on the console and in the strip
-// under the ceiling). Both are drawn on one small canvas, redrawn only when
+// The screens of the landing craft: a status screen on each console (beside
+// the seat screen) and a status strip above each window. All ten of each
+// show the same picture, so there are only two pictures, both drawn on one
+// small canvas, redrawn only when
 // the shown text changes (a few times a second at most), so the texture
 // upload stays cheap. The text is a pure function of the arrival time.
 
@@ -40,11 +42,12 @@ export class Displays {
     this.key = '';
   }
 
-  // Geometry with the two screen quads, UV-mapped to their canvas regions.
+  // Geometry with the screen quads, UV-mapped to their canvas regions.
+  // layout: { console: [places], strip: [places] }, place: { pos, quat, w, h }.
   buildMesh(layout) {
     const pos = [], uv = [], idx = [];
     const add = (place, rect) => {
-      const m = new THREE.Matrix4().makeRotationFromEuler(place.rot).setPosition(place.pos);
+      const m = new THREE.Matrix4().makeRotationFromQuaternion(place.quat).setPosition(place.pos);
       const base = pos.length / 3;
       const u0 = rect.x / SIZE, u1 = (rect.x + rect.w) / SIZE;
       const v1 = 1 - rect.y / SIZE, v0 = 1 - (rect.y + rect.h) / SIZE;
@@ -56,8 +59,8 @@ export class Displays {
       }
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
-    add(layout.console, CONSOLE);
-    add(layout.strip, STRIP);
+    for (const place of layout.console) add(place, CONSOLE);
+    for (const place of layout.strip) add(place, STRIP);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
