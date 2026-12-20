@@ -19,6 +19,8 @@ Den lille skærm foran din plads har knapperne **Pause / Fortsæt**, **Forfra / 
 - trykke på aftrækkeren med en controller,
 - eller røre skærmen med en finger.
 
+Turen begynder med en indflyvning til Mars (ca. 1 minut): Eleverne sidder i et landingsfartøj, ser Mars vokse i vinduet, går ind i atmosfæren og lander ved siden af bussen, mens en velkomst til træningsprogrammet spilles (`audio/intro/`). Tiderne står i `src/config.js` under `ARRIVAL`.
+
 Turen varer ca. 7 minutter, med tre stop (Murray Buttes med roveren Curiosity, et krater og sandklitter) og ankomst til basen. En guide fortæller undervejs med en kvindestemme lavet med ElevenLabs. Lydfilerne ligger i `audio/speak/`, og en udgave med Rasmus' stemme ligger i `audio/speak-rasmus/`. Se manuskriptet i `docs/speak/manuskript.md`.
 
 ## På en almindelig computer

@@ -38,6 +38,12 @@ const VIEWS = {
   'close-seat1': { from: [-0.45, 1.0, -2.95], to: [-0.75, 0.8, -2.2], fov: 60 },
   'ahead-from-seat5': { from: [-0.75, 1.18, -0.38], to: [-0.2, 1.0, -5], fov: 85 },
   'window-from-seat6': { from: [0.75, 1.18, -0.38], to: [4, 1.0, -1.5], fov: 85 },
+  'ahead-from-seat9': { from: [-0.75, 1.18, 1.42], to: [-0.1, 0.95, -5], fov: 85 },
+  'ahead-from-seat1': { from: [-0.75, 1.18, -2.18], to: [-0.3, 1.0, -6], fov: 85 },
+  'ahead-from-seat10': { from: [0.75, 1.18, 1.42], to: [0.1, 0.95, -5], fov: 85 },
+  'right-from-seat9': { from: [-0.75, 1.18, 1.42], to: [1.8, 1.05, -3.5], fov: 85 },
+  'sunlit-floor': { from: [0, 1.0, 0.1], to: [1.2, 0.3, -1.3], fov: 80 },
+  'mars-close': { from: [0, 1.18, -2.2], to: [0, 0.2, -6], fov: 50 },
   'behind-seat5': { from: [0.15, 1.55, 0.35], to: [-0.75, 0.75, -0.45], fov: 65 },
 };
 
