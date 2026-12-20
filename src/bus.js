@@ -190,3 +190,35 @@ export function buildSeats() {
   m.group.name = 'seats';
   return m.group;
 }
+
+// One seat on its own (the look of the bus seats, without its number plate),
+// centred under the seat: x = 0, z = 0 at the middle of the cushion, the
+// floor at y = 0, facing -z. For the ring of seats in the landing craft.
+export function buildSeat() {
+  const all = buildSeats();
+  const s = getModel().seats[0].position;
+  const out = new THREE.Group();
+  out.name = 'seat';
+  all.traverse((o) => {
+    if (!o.isMesh || /sign/.test(o.material.name)) return;
+    const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+    const pos = src.attributes.position;
+    const keep = [];
+    for (let i = 0; i < pos.count; i += 3) {
+      let x = 0, z = 0;
+      for (let k = 0; k < 3; k++) { x += pos.getX(i + k) / 3; z += pos.getZ(i + k) / 3; }
+      if (Math.abs(x - s.x) < 0.45 && Math.abs(z - s.z) < 0.45) keep.push(i);
+    }
+    if (!keep.length) return;
+    const g = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(src.attributes)) {
+      const arr = new a.array.constructor(keep.length * 3 * a.itemSize);
+      keep.forEach((i, j) => arr.set(a.array.subarray(i * a.itemSize, (i + 3) * a.itemSize), j * 3 * a.itemSize));
+      g.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize));
+    }
+    g.translate(-s.x, 0, -s.z);
+    g.computeBoundingSphere();
+    out.add(new THREE.Mesh(g, o.material));
+  });
+  return out;
+}

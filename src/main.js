@@ -9,7 +9,7 @@ import { RENDER, SEATS, NARRATION, NETWORK, ARRIVAL } from './config.js';
 import { Path, ROUTE } from './route.js';
 import { Timeline, smooth } from './timeline.js';
 import { createWorld } from './terrain.js';
-import { Bus, buildSeats, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
+import { Bus, buildSeat, floorY, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
 import { Arrival } from './arrival.js';
 import { PassengerView } from './passengers.js';
 import { PassengerSimulation } from './simulated.js';
@@ -92,12 +92,25 @@ const screens = new CabinScreens(bus, screenPlacements(), timeline);
 
 // The arrival in the landing craft before the bus ride (see arrival.js).
 // The craft stands where the lander stands at the landing site.
-const arrival = new Arrival(buildSeats());
+const arrival = new Arrival(buildSeat());
+// In the craft the seats stand in a ring facing out (see ARRIVAL.ringRadius).
+// The craft is built around your own seat, so you face Mars from wherever
+// you sit; the others sit around the ring in seat-number order.
+const ring = { v: new THREE.Vector3(), r: new THREE.Matrix4(), t: new THREE.Matrix4() };
+function ringPlace(seat, m) {
+  const n = SEATS.count, R = ARRIVAL.ringRadius;
+  const k = (((seat - settings.seat) % n) + n) % n;
+  seatOrigin(settings.seat, ring.v);
+  m.makeTranslation(ring.v.x, ring.v.y, ring.v.z + R);
+  m.multiply(ring.r.makeRotationY((-k * 2 * Math.PI) / n));
+  return m.multiply(ring.t.makeTranslation(0, 0, -R));
+}
 bus.group.add(arrival.group);
 const arrivalState = { background: new THREE.Color(), fog: world.fog, world: true, engine: 0 };
 const landerPose = {
   x: world.layout.lander.x, z: world.layout.lander.z,
-  y: world.terrain.heightAt(world.layout.lander.x, world.layout.lander.z),
+  // The craft's deck stands higher above the ground than the bus floor.
+  y: world.terrain.heightAt(world.layout.lander.x, world.layout.lander.z) + Math.max(0, ARRIVAL.deckHeight - floorY()),
   heading: timeline.poseAt(ARRIVAL.seconds).heading, s: 0, v: 0,
 };
 let arrivalShown = null;
@@ -105,7 +118,7 @@ function showArrival(on) {
   if (on !== arrivalShown) {
     arrivalShown = on;
     arrival.group.visible = on;
-    bus.model.visible = bus.extras.visible = !on;
+    bus.model.visible = bus.extras.visible = bus.stands.visible = !on;
     screens.info.mesh.visible = screens.dash.mesh.visible = !on;
     world.lander.visible = !on; // we are sitting in it
   }
@@ -240,6 +253,7 @@ const actions = {
 };
 
 function applySeat() {
+  seatOrigin(settings.seat, arrival.group.position);
   seatOrigin(settings.seat, rig.position);
   if (vr.active) rig.position.y += seatLift;
   panel.mesh.matrix.copy(seatPanelMatrix(settings.seat));
@@ -441,7 +455,7 @@ function frame() {
   // simulated ones.
   const others = shared ? network.passengers(now)
     : settings.simulated ? simulation.update(t, userEye) : NO_PASSENGERS;
-  passengers.update(others, settings.seat);
+  passengers.update(others, settings.seat, inArrival ? ringPlace : null);
 
   if (vr.active) {
     hands.update();

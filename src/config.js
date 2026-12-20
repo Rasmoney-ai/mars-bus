@@ -73,6 +73,11 @@ export const ARRIVAL = {
   landAt: 51,               // touchdown, just before "Forestil jer ..." (0:52 in the recording)
   fadeOutSeconds: 2,        // fade to black at the end, from the closing bang (1:11) ...
   fadeInSeconds: 2,         // ... and in again in the bus
+  // In the landing craft the ten seats stand in a ring, facing out, each at
+  // its own window. Every pupil sits in the same place (the one facing Mars);
+  // the others are placed around the ring from there, by seat number.
+  ringRadius: 2.0,          // from the centre of the craft to each passenger's head (m)
+  deckHeight: 1.4,          // the craft's deck above the ground after landing (m)
   // The speak for the arrival (Rasmus' recording with music), the same
   // whatever guide voice is chosen. Played as it is, without the bus
   // loudspeaker sound.

@@ -45,6 +45,18 @@ const VIEWS = {
   'sunlit-floor': { from: [0, 1.0, 0.1], to: [1.2, 0.3, -1.3], fov: 80 },
   'mars-close': { from: [0, 1.18, -2.2], to: [0, 0.2, -6], fov: 50 },
   'behind-seat5': { from: [0.15, 1.55, 0.35], to: [-0.75, 0.75, -0.45], fov: 65 },
+  // Views from your own place (rig space: the floor under your head, -z
+  // ahead). In the landing craft the seats stand in a ring around you; its
+  // centre is at (0, 0, ARRIVAL.ringRadius = 2), seat 9 to the left, seat 1
+  // to the right (you are seat 10).
+  'viewer-ahead': { rig: true, from: [0, 1.18, 0], to: [0.15, 1.05, -3], fov: 90 },
+  'viewer-mars': { rig: true, from: [0, 1.18, 0], to: [0.9, 1.2, -3], fov: 75 },
+  'viewer-down': { rig: true, from: [0, 1.18, 0], to: [-0.1, 0.2, -1.2], fov: 90 },
+  'viewer-left': { rig: true, from: [0, 1.18, 0], to: [-1.3, 0.95, 0.15], fov: 90 },
+  'viewer-right': { rig: true, from: [0, 1.18, 0], to: [1.3, 0.95, 0.15], fov: 90 },
+  'viewer-behind': { rig: true, from: [0, 1.18, 0], to: [0, 1.15, 2], fov: 100 },
+  'viewer-up': { rig: true, from: [0, 1.18, 0], to: [0.2, 2.6, -0.9], fov: 90 },
+  'ring-overview': { rig: true, from: [0.5, 2.3, 3.0], to: [0, 0.4, 0.2], fov: 105 },
 };
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
@@ -127,9 +139,21 @@ const wanted = opt.views ? opt.views.split(',') : Object.keys(VIEWS);
 for (const name of wanted) {
   const v = VIEWS[name];
   if (!v) { console.log(`unknown view ${name}`); continue; }
-  await page.evaluate(({ from, to, fov }) => {
+  await page.evaluate(({ from, to, fov, rig: inRig }) => {
     const { camera, rig, bus } = window.marsbus;
     bus.group.updateMatrixWorld(true);
+    if (inRig) {
+      rig.updateMatrixWorld(true);
+      const p = rig.localToWorld(camera.position.clone().set(...from));
+      const target = rig.localToWorld(camera.position.clone().set(...to));
+      camera.parent.worldToLocal(p);
+      camera.position.copy(p);
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+      camera.lookAt(target);
+      return;
+    }
     const floor = rig.position.y; // the bus floor (the rig stands on it)
     from = [from[0], from[1] + floor, from[2]];
     to = [to[0], to[1] + floor, to[2]];
@@ -147,6 +171,25 @@ for (const name of wanted) {
   await page.waitForTimeout(700);
   await page.screenshot({ path: join(OUT, `${name}.png`) });
 }
-console.log(JSON.stringify({ suit, rideTime: t, stats, pictures: OUT, errors }, null, 2));
+// Draw calls and triangles of the landing craft (the 'arrival' group).
+const arrivalStats = await page.evaluate(() => {
+  const g = window.marsbus.scene.getObjectByName('arrival');
+  if (!g) return null;
+  let draws = 0, tris = 0, drawsVisible = 0;
+  const parts = [];
+  g.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isSprite)) return;
+    draws++;
+    let vis = true;
+    for (let p = o; p; p = p.parent) if (!p.visible) { vis = false; break; }
+    if (vis) drawsVisible++;
+    const geo = o.geometry;
+    const n = o.isMesh ? (geo.index ? geo.index.count : geo.attributes.position.count) / 3 : 0;
+    tris += n;
+    parts.push(`${o.name || o.type}:${Math.round(n)}${vis ? '' : ' (hidden)'}`);
+  });
+  return { draws, drawsVisible, triangles: Math.round(tris), parts };
+});
+console.log(JSON.stringify({ suit, rideTime: t, stats, arrival: arrivalStats, pictures: OUT, errors }, null, 2));
 await browser.close();
 server.close();

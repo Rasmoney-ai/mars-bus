@@ -65,8 +65,8 @@ export function buildSun(dir) {
 
 // A dome around the craft that shows the colour of the glow during the
 // entry and of the dust during the descent. Opacity 0 = clear view.
-// It hugs the cabin (an ellipsoid just outside the walls, ending above the
-// ground), so it also covers the ground right next to the craft.
+// It hugs the round cabin (an ellipsoid just outside the walls, reaching
+// below the floor), so it also covers the ground right next to the craft.
 export function buildDustDome() {
   const geo = new THREE.SphereGeometry(1, 32, 16);
   const pos = geo.attributes.position;
@@ -84,15 +84,15 @@ export function buildDustDome() {
   });
   const mesh = new THREE.Mesh(geo, material);
   mesh.name = 'dust-dome';
-  mesh.scale.set(2.4, 2.1, 5.2);
-  mesh.position.y = -0.05;
+  mesh.scale.set(3.65, 2.6, 3.65);
+  mesh.position.y = -0.2;
   mesh.renderOrder = 2;
   mesh.frustumCulled = false;
   return { mesh, material };
 }
 
-// Glowing gas streaming past the craft during the atmosphere entry: a
-// tube around the cabin with soft, slowly flowing streaks (additive).
+// Glowing gas streaming past the craft during the atmosphere entry: an
+// upright tube around the cabin with soft, slowly rising streaks (additive).
 const plasmaVertex = /* glsl */ `
   varying vec3 vPos;
   void main() {
@@ -113,23 +113,23 @@ const plasmaFragment = /* glsl */ `
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
   }
   void main() {
-    float ang = atan(vPos.y, vPos.x);           // around the tube
-    float along = vPos.z;                        // -z = forward
-    float flow = along - time * 1.6;             // gas streams backwards, slowly
-    float a = ang * 7.0;
-    float s = noise(vec2(a, flow * 0.22)) * 0.65 + noise(vec2(a * 2.3 + 4.0, flow * 0.5)) * 0.35;
+    float ang = atan(vPos.z, vPos.x);           // around the tube
+    float along = vPos.y;                        // up the tube
+    float flow = along - time * 1.6;             // gas streams upwards, slowly
+    float a = ang * 21.0;
+    float s = noise(vec2(a, flow * 0.3)) * 0.65 + noise(vec2(a * 2.3 + 4.0, flow * 0.7)) * 0.35;
     s = smoothstep(0.35, 1.0, s);
-    float front = smoothstep(7.0, -6.0, along);  // brighter towards the front
-    float below = 0.55 + 0.45 * smoothstep(1.0, -2.5, vPos.y); // heat shield below
-    vec3 col = mix(colA, colB, s) * (0.35 + 0.9 * s) * front * below * intensity;
+    float below = smoothstep(8.0, -5.0, along);  // brighter towards the heat shield below
+    vec3 col = mix(colA, colB, s) * (0.35 + 0.9 * s) * (0.3 + 0.9 * below) * intensity;
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
 `;
 
 export function buildPlasma() {
-  const geo = new THREE.CylinderGeometry(3.6, 3.6, 16, 48, 1, true);
-  geo.rotateX(Math.PI / 2); // along z
+  // Upright around the round cabin: the craft comes down heat shield first,
+  // so the gas streams up past every window alike.
+  const geo = new THREE.CylinderGeometry(3.9, 3.9, 16, 48, 1, true);
   const uniforms = {
     time: { value: 0 },
     intensity: { value: 0 },
@@ -154,9 +154,9 @@ export function buildMotes() {
   const rnd = rng(31);
   const pts = [];
   while (pts.length < 900 * 3) {
-    const x = (rnd() * 2 - 1) * 7, y = rnd() * MOTE_SPAN, z = -9 + rnd() * 15;
-    // keep them outside the cabin
-    if (Math.abs(x) < 1.6 && z > -3.9 && z < 2.6) continue;
+    const x = (rnd() * 2 - 1) * 8, y = rnd() * MOTE_SPAN, z = (rnd() * 2 - 1) * 8;
+    // keep them outside the round cabin
+    if (x * x + z * z < 3.4 * 3.4) continue;
     pts.push(x, y, z);
   }
   const geo = new THREE.BufferGeometry();
