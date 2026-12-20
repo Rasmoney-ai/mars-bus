@@ -1,50 +1,68 @@
 # Manuskript til speak
 
-Turen er delt op i 9 afsnit. Hvert afsnit bliver én lydfil, der starter automatisk, når bussen når det sted på turen. Speaket følger turens tid: Ved pause holder det pause, og springer man frem eller tilbage, starter det det rigtige sted i filen.
+Hele turen bliver ét samlet lydspor med speak og musik, der starter ved 0:00 og følger turen til ende. Lydsporet følger turens tid: Ved pause holder det pause, og springer man frem eller tilbage, fortsætter det det rigtige sted.
 
-Læg filerne i mappen `audio/speak/` med de viste filnavne (mp3). Mangler en fil, springes afsnittet bare over. Speaket kan slås fra med `&speak=0` i adressen.
+Oplevelsen spiller stadig sine egne lyde oven i: motorbrummen, et bump ved landingen, nedtællingens bip ved 1:27-1:31, en ding-dong ved hvert stop og to toner, når bussen kører videre. Lad være med at lægge tale lige oven i dem.
 
-**Længde:** Tiderne er, hvad turen er bygget til i dag. En god rettesnor er ca. 2 ord i sekundet, når man taler roligt til børn. Bliver et afsnit længere, forlænger jeg stoppet, så turen passer. Er et afsnit for langt, fortsætter det ind i næste afsnit og stopper først, når næste fil begynder.
+**Længde:** En god rettesnor er ca. 2 ord i sekundet, når man taler roligt til børn. Passer et afsnit ikke ind i sin plads, kan stoppene flyttes, så turen passer til lyden.
 
 **Venstre og højre** er set fra en elev, der sidder og kigger frem mod forruden.
 
-**Komforttilstand:** Elever, der har komforttilstand slået til, holder stille ved stoppet, mens strækningens speak spiller, og toner først over til næste stop til sidst. Undgå derfor at sige "se nu til venstre" undervejs på strækningerne. Den slags hører hjemme ved stoppene, hvor alle ser det samme.
+**Komforttilstand:** Elever, der har komforttilstand slået til, holder stille ved stoppet, mens strækningens speak spiller, og toner først over til næste stop til sidst. Undgå derfor at sige "se nu til venstre" undervejs på strækningerne. Den slags hører hjemme ved stoppene, hvor alle ser det samme. (I den fælles tur er komforttilstanden slået fra.)
 
-Speaket starter lidt efter hvert afsnits begyndelse: 1,5 sekund efter bussen kører, og 2,5 sekunder efter den holder, så det ikke taler oven i signalerne. Tiderne i tabellen er fra turens start (m:ss) og er allerede regnet med.
+Tiderne er fra lydsporets start (m:ss). Kolonnen "Tale fra" giver et par sekunders luft efter signalerne.
 
-| Nr. | Fil | Afsnit | Starter | Plads til | Ca. ord |
+| Nr. | Afsnit | Tale fra | Slutter | Plads til | Ca. ord |
 |---|---|---|---|---|---|
-| 1 | `01-velkomst.mp3` | Velkomst ved landingsmodulet | 0:01 | 13 sek. | 25 |
-| 2 | `02-mod-murray-buttes.mp3` | Kørsel mod Murray Buttes | 0:21 | 69 sek. | 110-130 |
-| 3 | `03-murray-buttes.mp3` | Stop: Murray Buttes og Curiosity | 1:32 | 30 sek. | 60 |
-| 4 | `04-mod-krateret.mp3` | Kørsel mod Krateret | 2:04 | 67 sek. | 110-130 |
-| 5 | `05-krateret.mp3` | Stop: Krateret | 3:14 | 22 sek. | 40 |
-| 6 | `06-mod-sandklitterne.mp3` | Kørsel mod Sandklitterne | 3:38 | 70 sek. | 110-130 |
-| 7 | `07-sandklitterne.mp3` | Stop: Sandklitterne | 4:51 | 22 sek. | 40 |
-| 8 | `08-mod-basen.mp3` | Kørsel mod Marsbasen | 5:15 | 77 sek. | 120-140 |
-| 9 | `09-marsbasen.mp3` | Ankomst til Marsbasen | 6:34 | 22 sek. | 40 |
+| 0 | Indflyvning til Mars (din indtaling findes allerede) | 0:00 | 1:13 | 73 sek. | 150 |
+| 1 | Velkomst ved landingsmodulet | 1:14 | 1:27 | 13 sek. | 25 |
+| 2 | Kørsel mod Murray Buttes | 1:34 | 2:43 | 69 sek. | 110-130 |
+| 3 | Stop: Murray Buttes og Curiosity | 2:45 | 3:16 | 30 sek. | 60 |
+| 4 | Kørsel mod Krateret | 3:17 | 4:25 | 67 sek. | 110-130 |
+| 5 | Stop: Krateret | 4:27 | 4:50 | 22 sek. | 40 |
+| 6 | Kørsel mod Sandklitterne | 4:51 | 6:01 | 70 sek. | 110-130 |
+| 7 | Stop: Sandklitterne | 6:04 | 6:26 | 22 sek. | 40 |
+| 8 | Kørsel mod Byggepladsen | 6:28 | 7:45 | 77 sek. | 120-140 |
+| 9 | Ankomst til Byggepladsen | 7:47 | 8:10 | 22 sek. | 40 |
 
-Hele turen varer ca. 6 min. 57 sek.
+Faste tidspunkter i billedet: fartøjet går ind i atmosfæren ved 0:35 og lander ved 0:51, billedet toner til sort ved 1:11, og bussen kører ved 1:32. Hele turen varer 8 min. 10 sek.
 
 Manuskriptet findes også som Word-fil: `docs/speak/manuskript.docx`. Den laves ud fra denne fil, så ret her først.
 
-Teksterne herunder er **udkast**. Ret dem frit, de er kun et bud på noget, der passer til tiderne.
+Teksterne herunder er **udkast**. Ret dem frit.
 
 ---
 
+## 0. Indflyvning til Mars
+
+- **Tid:** 0:00-1:13 (din indtaling med musik ligger allerede i `audio/intro/`)
+- **Eleverne ser:** De sidder i landingsfartøjet i en rundkreds med ryggen mod midten og ser Mars vokse i deres vindue. Ved 0:35 gløder vinduerne orange, og fartøjet går ned gennem støv. Ved 0:51 lander det, og støvet lægger sig. Ved 1:11 toner billedet til sort, og ved 1:13 sidder de i bussen.
+
+> Kære elever. Tak, fordi I er så modige. I er nemlig de første i verden, som skal teste astronauternes træningsprogram, som skal sikre deres muligheder for at overleve på Mars i fremtiden.
+>
+> Astronauternes træningsprogram foregår dels i virtual reality og dels i virkeligheden, og begge steder arbejder vi med at lære at overleve på en fremmed planet som Mars.
+>
+> For når man skal klare sig godt i verden, er det nemlig rigtig godt at vide noget om sine omgivelser og om naturen rundt om os. Det gælder på Jorden, men det er mindst lige så vigtigt på en øde planet som Mars.
+>
+> Så velkommen til træningsprogrammet.
+>
+> Forestil jer, at vi lige er landet på den røde planet Mars. Vi er blevet hentet i en selvkørende bus og skal nu fragtes til vores startsted: Mars-lab, hvor vi skal samle materialer og bygge idéer til vores kommende baser på Mars.
+>
+> Nyd turen.
+
 ## 1. Velkomst ved landingsmodulet
 
-- **Fil:** `01-velkomst.mp3`, ca. 13 sekunder
+- **Tid:** 1:14-1:27, ca. 13 sekunder
 - **Eleverne ser:** Bussen holder ved landingspladsen. Landingsmodulet LM-03, som de er kommet med, står til højre. Derefter tæller skærmen ned 5-4-3-2-1 med bip, og bussen kører.
 
-> Velkommen til Mars, og velkommen ombord på bussen R-10. Jeg er jeres guide på turen ud til Marsbasen. Sid godt, og kig ud ad vinduerne. Vi kører om lidt.
+> Velkommen til Mars, og velkommen ombord på bussen R-10. Jeg er jeres guide på turen ud til byggepladsen. Sid godt, og kig ud ad vinduerne. Vi kører om lidt.
 
 ## 2. Kørsel mod Murray Buttes
 
-- **Fil:** `02-mod-murray-buttes.mp3`, ca. 69 sekunder
+- **Tid:** 1:34-2:43, ca. 69 sekunder
 - **Eleverne ser:** Bussen kører væk fra landingsmodulet ad en jævn vej med et blødt sving til højre og så til venstre. Rødbrunt, stenet landskab, butterscotch-farvet himmel og støvdis. De høje lagdelte klipper kommer til syne forude.
 
-> Bag os står landingsmodulet, der har fløjet jer ned fra rumskibet. Nu kører bussen helt af sig selv. Den finder selv vejen ud til basen, og den kører roligt, så I kan nå at kigge.
+> Bag os står landingsmodulet, der har fløjet jer ned fra rumskibet. Nu kører bussen helt af sig selv. Den finder selv vejen ud til byggepladsen, og den kører roligt, så I kan nå at kigge.
 >
 > Se på landskabet. Alt er rødt og brunt. Det er, fordi jorden på Mars indeholder jern, der er rustet. Mars er faktisk en rusten planet.
 >
@@ -56,14 +74,14 @@ Teksterne herunder er **udkast**. Ret dem frit, de er kun et bud på noget, der 
 
 ## 3. Stop: Murray Buttes og Curiosity
 
-- **Fil:** `03-murray-buttes.mp3`, ca. 30 sekunder
+- **Tid:** 2:45-3:16, ca. 30 sekunder
 - **Eleverne ser:** Bussen holder stille. Til **venstre** står de høje lagdelte klippetårne Murray Buttes. Foran dem, ca. 12 meter fra bussen, arbejder roveren Curiosity. Den har lige sat armen ned på en sten. Kort efter bussen er kommet, drejer den kamerahovedet og kigger på bussen. Efter ca. 10 sekunder folder den armen sammen, drejer på stedet og kører langsomt videre til en ny sten. Skærmen viser: "Curiosity og klippetårnene til venstre".
 
 > Se til venstre. De høje klipper hedder Murray Buttes. Kan I se striberne? Hvert lag er sand og mudder fra en sø for milliarder af år siden. Og dér er roveren Curiosity. Den er en robot-geolog. Den kører hen til en sten, skyder på den med en laser og borer små prøver ud, som den undersøger i sit eget lille laboratorium.
 
 ## 4. Kørsel mod Krateret
 
-- **Fil:** `04-mod-krateret.mp3`, ca. 67 sekunder
+- **Tid:** 3:17-4:25, ca. 67 sekunder
 - **Eleverne ser:** Bussen kører videre med et stort sving til højre og et mindre til venstre. Flere sten og klipper langs vejen.
 
 > Nu kører vi videre. Kig efter sten langs vejen. Nogle af dem er blevet slynget herhen, da en meteor ramte Mars.
@@ -76,14 +94,14 @@ Teksterne herunder er **udkast**. Ret dem frit, de er kun et bud på noget, der 
 
 ## 5. Stop: Krateret
 
-- **Fil:** `05-krateret.mp3`, ca. 22 sekunder
+- **Tid:** 4:27-4:50, ca. 22 sekunder
 - **Eleverne ser:** Bussen holder på kanten af et stort krater til **højre**, ca. 110 meter bredt og 16 meter dybt. Skærmen viser: "Kig ned i krateret til højre".
 
 > Kig ned i krateret til højre. Det er over hundrede meter bredt, lige så langt som en fodboldbane. Og det er seksten meter dybt, lige så højt som et hus med fem etager. Det hele blev lavet på et øjeblik, da en meteor ramte.
 
 ## 6. Kørsel mod Sandklitterne
 
-- **Fil:** `06-mod-sandklitterne.mp3`, ca. 70 sekunder
+- **Tid:** 4:51-6:01, ca. 70 sekunder
 - **Eleverne ser:** Bussen svinger til højre og siden til venstre. Landskabet bliver mere åbent, og mørke sandklitter begynder at vise sig.
 
 > Vi kører videre. Mærk, hvor stille og roligt bussen kører.
@@ -96,43 +114,33 @@ Teksterne herunder er **udkast**. Ret dem frit, de er kun et bud på noget, der 
 
 ## 7. Stop: Sandklitterne
 
-- **Fil:** `07-sandklitterne.mp3`, ca. 22 sekunder
+- **Tid:** 6:04-6:26, ca. 22 sekunder
 - **Eleverne ser:** Mørke sandklitter til **venstre**. Skærmen viser: "Mørke sandklitter til venstre".
 
 > Se til venstre. Det er sandklitter. Sandet er mørkt, fordi det er lavet af knust vulkansk sten. Vinden skubber hele tiden sandkornene lidt videre, så klitterne flytter sig langsomt hen over landskabet, år efter år.
 
-## 8. Kørsel mod Marsbasen
+## 8. Kørsel mod Byggepladsen
 
-- **Fil:** `08-mod-basen.mp3`, ca. 77 sekunder
-- **Eleverne ser:** Et sving til venstre og et til højre. Derefter en lang lige strækning (ca. 30 sekunder), hvor Marsbasen vokser frem forude. Basen er en byggeplads: nogle moduler og kupler står der, en kran løfter et vægpanel, og der ligger paller med materialer. Der er ingen strålebeskyttelse, ingen solpaneler, intet drivhus og ingen tanke. De løsninger skal eleverne selv finde på.
+- **Tid:** 6:28-7:45, ca. 77 sekunder
+- **Eleverne ser:** Et sving til venstre og et til højre. Derefter en lang lige strækning (ca. 30 sekunder), hvor byggepladsen kommer til syne forude: en tom, opmålt grund med pæle, flag og afmærkning og bunker af blandede materialer som plader, bjælker, rør, kasser og sække. Der står ingen bygninger. Dem skal eleverne selv finde på.
 
-> Nu er vi på den sidste strækning. Om lidt kan I se Marsbasen.
->
-> Basen er kun lige begyndt. De første moduler er landet og stillet op, men meget mangler endnu.
+> Nu er vi på den sidste strækning. Om lidt kommer vi til byggepladsen, hvor jeres base skal bygges.
 >
 > For at leve på Mars skal man have luft at trække vejret i, vand, mad og strøm. Man skal også beskyttes mod den farlige stråling fra rummet, for Mars har ikke et tykt lag luft, der skærmer, som Jorden har. Intet af det kan man bare hente udenfor.
 >
-> Kig frem. Der er Marsbasen. Det er jer, der skal finde ud af, hvordan den skal blive et sted, man kan bo i mange år. Hvordan vil I klare det?
+> Kig frem. Der er byggepladsen. Endnu står der ingen bygninger, kun bunker af materialer, som er fløjet herop fra Jorden. Det er jer, der skal finde ud af, hvad der skal bygges, og hvordan man kan bo her i mange år.
 
-## 9. Ankomst til Marsbasen
+## 9. Ankomst til Byggepladsen
 
-- **Fil:** `09-marsbasen.mp3`, ca. 22 sekunder
-- **Eleverne ser:** Bussen holder foran Marsbasen, lige **forude**. Skærmen viser: "Velkommen til Marsbasen!". Til sidst står der "Turen er slut".
+- **Tid:** 7:47-8:10, ca. 22 sekunder
+- **Eleverne ser:** Bussen holder ved byggepladsen, lige **forude**. Skærmen viser: "Her skal jeres base bygges". Ved 8:10 står der "Turen er slut".
 
-> Velkommen til Marsbasen. Bussen er fremme, og turen er slut. Om lidt tager I hjelmen af og går ind gennem luftslusen. Inde i basen venter jeres første opgave. Tak, fordi I kørte med.
+> Velkommen til byggepladsen. Bussen er fremme, og turen er slut. Om lidt tager I hjelmen af. Så begynder jeres første opgave: at finde på jeres egen base. Tak, fordi I kørte med.
 
 ---
 
-## Sådan laver du filerne i ElevenLabs
+## Tekniske ønsker til lydsporet
 
-- Brug **samme stemme og samme indstillinger** til alle 9 afsnit, så de lyder ens. Vælg en model, der kan tale dansk (fx Multilingual).
-- Skriv tal med bogstaver ("minus tres grader"), så de udtales rigtigt.
-- Download som **mp3** (standard er fint), og omdøb filerne til navnene i tabellen.
-- Lyt efter, om en fil starter med lang stilhed, og klip den i så fald væk.
-- Repoet er offentligt, så tjek, at din ElevenLabs-plan tillader, at lyden bruges sådan.
-
-## Tekniske ønsker til lydfilerne
-
-- **Format:** mp3, mono eller stereo, ca. 96-128 kbit/s. Det giver små filer, der hurtigt hentes til brillen.
-- **Kun tale** i disse filer. Motorlyd og signaler ved stop ligger allerede i oplevelsen. Musik eller lydeffekter kan komme som egne filer senere.
-- **Samme lydstyrke** i alle filer, så ingen afsnit springer ud.
+- **Format:** mp3, stereo, ca. 160-192 kbit/s.
+- **Start:** Lydsporet starter præcis ved turens start (0:00) uden stilhed foran.
+- **Lydstyrke:** Musikken ligger lavt under talen, så den kan høres gennem brillens små højttalere.
