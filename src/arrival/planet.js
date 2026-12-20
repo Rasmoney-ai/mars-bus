@@ -69,7 +69,7 @@ export function paintMars() {
   const C = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
   const bright = C('#d97a4c'), ochre = C('#c0532c'), rust = C('#97321b');
   const dark = C('#5a261a'), darker = C('#3a1a13'), ice = C('#f6f1ea');
-  const canyon = C('#3d1c15'), rimLight = C('#e8996c');
+  const canyon = C('#6b3322'), rimLight = C('#e8996c');
 
   const L0 = CANYON_LON;
   const col = [0, 0, 0];
@@ -115,11 +115,13 @@ export function paintMars() {
         const d = latD - centre;
         const ad = Math.abs(d);
         const fadeEnds = sstep(0, 0.08, along) * sstep(1, 0.9, along);
-        mixTo(rimLight, (1 - sstep(width, width * 1.9, ad)) * (d > 0 ? 0.45 : 0.15) * fadeEnds);
-        mixTo(canyon, (1 - sstep(width * 0.35, width * 0.85, ad)) * 0.92 * fadeEnds);
+        // Soft and patchy, as it looks from orbit: a brownish scar, not a line.
+        const patchy = Math.min(1, Math.max(0.35, 0.7 + 0.4 * n2));
+        mixTo(rimLight, (1 - sstep(width, width * 2.2, ad)) * (d > 0 ? 0.22 : 0.08) * fadeEnds);
+        mixTo(canyon, (1 - sstep(width * 0.2, width * 1.3, ad)) * 0.6 * patchy * fadeEnds);
         // A parallel branch to the north (Ius / Coprates).
         const d2 = Math.abs(latD - (centre + 4.2 + 0.5 * n3));
-        if (along > 0.3 && along < 0.75) mixTo(canyon, (1 - sstep(0.3, 0.9, d2)) * 0.6 * sstep(0.3, 0.4, along) * sstep(0.75, 0.65, along));
+        if (along > 0.3 && along < 0.75) mixTo(canyon, (1 - sstep(0.2, 1.2, d2)) * 0.3 * sstep(0.3, 0.4, along) * sstep(0.75, 0.65, along));
       }
 
       // Polar caps with ragged edges and a little frost around them.
