@@ -67,9 +67,9 @@ export function paintMars() {
 
   // Colours (linear, for mixing).
   const C = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
-  const bright = C('#e09a5c'), ochre = C('#c46a36'), rust = C('#9c4522');
-  const dark = C('#5a3123'), darker = C('#3b2219'), ice = C('#f6f1ea');
-  const canyon = C('#3e2219'), rimLight = C('#eab07a');
+  const bright = C('#d97a4c'), ochre = C('#c0532c'), rust = C('#97321b');
+  const dark = C('#5a261a'), darker = C('#3a1a13'), ice = C('#f6f1ea');
+  const canyon = C('#3d1c15'), rimLight = C('#e8996c');
 
   const L0 = CANYON_LON;
   const col = [0, 0, 0];
@@ -301,7 +301,7 @@ export function buildPlanet() {
     map: { value: paintMars() },
     detail: { value: paintDetail() },
     sunDir: { value: new THREE.Vector3(-0.7, 0.35, 0.6).normalize() },
-    haze: { value: new THREE.Color('#f0c9a0') },
+    haze: { value: new THREE.Color('#f0b894') },
     glow: { value: new THREE.Color('#d0602c') },
     glowAmount: { value: 0 },
     brightness: { value: 1.05 },
