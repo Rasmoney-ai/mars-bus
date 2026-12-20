@@ -1,5 +1,8 @@
-// Draws the other passengers from a plain data list: helmet with visor and
-// two gloves per passenger (models from Claude Design, see suit.js).
+// Draws the other passengers from a plain data list: a suit with body, arms
+// and legs (src/suits/), helmet with visor and two gloves per passenger
+// (helmet and gloves from Claude Design, see suit.js). The body is placed
+// from the head and hand poses: the torso reaches from the seat up to the
+// helmet, and each arm bends from the shoulder to the glove.
 // The list comes from the simulation now (simulated.js) and from the
 // network later. Rendering never decides anything itself.
 //
@@ -12,9 +15,16 @@
 // }
 
 import * as THREE from 'three';
-import { SEATS } from './config.js';
+import { SEATS, SUIT } from './config.js';
 import { seatOrigin } from './bus.js';
 import { helmetParts, bakedGlove } from './suit.js';
+import { SUITS } from './suits/index.js';
+
+// The suit style: ?suit=<id> in the address, else SUIT.style.
+function suitModule() {
+  const wanted = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('suit');
+  return SUITS[wanted] || SUITS[SUIT.style] || SUITS.basic;
+}
 
 const MAX = SEATS.count;
 
@@ -49,7 +59,26 @@ function makeSet(detail, materials) {
   for (const pose of ['rest', 'point']) {
     for (const side of [-1, 1]) set.gloves[pose + side] = new THREE.InstancedMesh(bakedGlove(side, pose, detail), materials.plain, MAX);
   }
-  set.meshes = [set.body, set.visor, set.stripes, ...Object.values(set.gloves)];
+  // The suit: one plain and one seat-coloured mesh per part. Arms have two
+  // instances per passenger.
+  const suit = suitModule().buildSuit(THREE, { detail });
+  set.suit = { shoulder: suit.shoulder, upperArmLength: suit.upperArmLength, forearmLength: suit.forearmLength, parts: {} };
+  const suitMeshes = [];
+  for (const part of ['legs', 'torso', 'upperArm', 'forearm']) {
+    const n = part === 'upperArm' || part === 'forearm' ? 2 * MAX : MAX;
+    const meshes = [];
+    for (const kind of ['plain', 'accent']) {
+      const geo = suit[part] && suit[part][kind];
+      if (!geo) continue;
+      const mesh = new THREE.InstancedMesh(geo, materials.plain, n);
+      mesh.name = `suit-${part}-${kind}`;
+      if (kind === 'accent') for (let i = 0; i < n; i++) mesh.setColorAt(i, new THREE.Color('#ffffff'));
+      meshes.push({ mesh, accent: kind === 'accent' });
+      suitMeshes.push(mesh);
+    }
+    set.suit.parts[part] = meshes;
+  }
+  set.meshes = [set.body, set.visor, set.stripes, ...Object.values(set.gloves), ...suitMeshes];
   for (const m of set.meshes) {
     m.count = 0;
     m.frustumCulled = false;
@@ -75,6 +104,22 @@ export class PassengerView {
     this._q = new THREE.Quaternion();
     this._s = new THREE.Vector3(1, 1, 1);
     this._m = new THREE.Matrix4();
+    // Work vectors for the body.
+    this._hp = new THREE.Vector3();
+    this._hq = new THREE.Quaternion();
+    this._neck = new THREE.Vector3();
+    this._pelvis = new THREE.Vector3();
+    this._fwd = new THREE.Vector3();
+    this._ax = new THREE.Vector3();
+    this._ay = new THREE.Vector3();
+    this._az = new THREE.Vector3();
+    this._torso = new THREE.Matrix4();
+    this._sh = new THREE.Vector3();
+    this._wr = new THREE.Vector3();
+    this._el = new THREE.Vector3();
+    this._u = new THREE.Vector3();
+    this._pole = new THREE.Vector3();
+    this._tmp = new THREE.Vector3();
   }
 
   // passengers: array of passenger data (see top of file).
@@ -82,6 +127,7 @@ export class PassengerView {
   update(passengers, ownSeat) {
     for (const set of Object.values(this.sets)) {
       set.n = 0;
+      set.arms = 0;
       set.counts.rest[-1] = set.counts.rest[1] = set.counts.point[-1] = set.counts.point[1] = 0;
       for (const sign of set.signs) sign.visible = false;
     }
@@ -101,6 +147,7 @@ export class PassengerView {
         const sign = set.signs[p.seat - 1];
         sign.matrix.copy(this._m);
         sign.visible = true;
+        this._body(set, n, p);
       }
       const hands = p.hands || [];
       for (let i = 0; i < 2; i++) {
@@ -115,6 +162,9 @@ export class PassengerView {
     }
     for (const set of Object.values(this.sets)) {
       set.body.count = set.visor.count = set.stripes.count = set.n;
+      for (const [part, meshes] of Object.entries(set.suit.parts)) {
+        for (const { mesh } of meshes) mesh.count = part === 'upperArm' || part === 'forearm' ? set.arms : set.n;
+      }
       for (const pose of ['rest', 'point']) {
         for (const side of [-1, 1]) set.gloves[pose + side].count = set.counts[pose][side];
       }
@@ -123,6 +173,86 @@ export class PassengerView {
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
     }
+  }
+
+  // Legs, torso and arms of passenger number n (in this set) on its seat.
+  _body(set, n, p) {
+    const parts = set.suit.parts;
+    const colour = this.seatColors[p.seat - 1];
+    const put = (meshes, i, matrix) => {
+      for (const { mesh, accent } of meshes) {
+        mesh.setMatrixAt(i, matrix);
+        if (accent) mesh.setColorAt(i, colour);
+      }
+    };
+
+    // Legs: fixed on the seat.
+    this._m.makeTranslation(this._origin.x, this._origin.y, this._origin.z);
+    put(parts.legs, n, this._m);
+
+    // Torso: from the pelvis up to the helmet's neck ring, turned with part
+    // of the head's turn.
+    const hp = this._hp.fromArray(p.head.position);
+    const hq = this._hq.fromArray(p.head.quaternion);
+    const neck = this._neck.set(0, -0.12, 0.07).applyQuaternion(hq).add(hp);
+    const pelvis = this._pelvis.fromArray(SUIT.pelvis);
+    const fwd = this._fwd.set(0, 0, -1).applyQuaternion(hq);
+    const yaw = Math.atan2(-fwd.x, -fwd.z) * SUIT.torsoYaw;
+    const ay = this._ay.copy(neck).sub(pelvis);
+    const stretch = Math.min(1.3, Math.max(0.75, ay.length() / SUIT.torsoLength));
+    ay.normalize();
+    // Back of the torso (+z) points away from where it faces, kept square to the spine.
+    const az = this._az.set(Math.sin(yaw), 0, Math.cos(yaw));
+    az.addScaledVector(ay, -az.dot(ay)).normalize();
+    const ax = this._ax.crossVectors(ay, az);
+    const T = this._torso.makeBasis(ax, ay.multiplyScalar(stretch), az).setPosition(pelvis);
+    T.premultiply(this._m); // seat space -> bus
+    put(parts.torso, n, T);
+    ay.normalize();
+
+    // Arms: two segments from the shoulder to the wrist, the elbow bent
+    // outwards and down.
+    const a = set.suit.upperArmLength, b = set.suit.forearmLength;
+    const hands = p.hands || [];
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? -1 : 1;
+      const S = this._sh.set(side * set.suit.shoulder[0], set.suit.shoulder[1], set.suit.shoulder[2]).applyMatrix4(T);
+      const h = hands[i];
+      // A hand that is not tracked rests on the thigh.
+      const W = h ? this._wr.fromArray(h.position).add(this._origin) : this._wr.set(side * 0.13, 0.57, -0.22).add(this._origin);
+      const u = this._u.copy(W).sub(S);
+      let d = u.length();
+      u.normalize();
+      // Elbows point outwards, down and a bit back.
+      const pole = this._pole.set(side * 0.55, -1, 0.35).addScaledVector(u, 0);
+      pole.addScaledVector(u, -pole.dot(u)).normalize();
+      const E = this._el;
+      if (d >= a + b) {
+        E.copy(S).addScaledVector(u, (d * a) / (a + b));
+      } else {
+        d = Math.max(d, Math.abs(a - b) + 0.02);
+        const cos = Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d)));
+        E.copy(S).addScaledVector(u, a * cos).addScaledVector(pole, a * Math.sqrt(1 - cos * cos));
+      }
+      const k = set.arms++;
+      this._segment(S, E, pole, a);
+      put(parts.upperArm, k, this._m);
+      this._segment(E, W, pole, b);
+      put(parts.forearm, k, this._m);
+    }
+  }
+
+  // this._m = a segment from `from` to `to` (bus space): arm space -z along
+  // it, stretched from `length`, +y towards `up`.
+  _segment(from, to, up, length) {
+    const z = this._az.copy(from).sub(to);
+    const len = z.length();
+    z.normalize();
+    const x = this._ax.crossVectors(up, z);
+    if (x.lengthSq() < 1e-8) x.set(1, 0, 0);
+    x.normalize();
+    const y = this._ay.crossVectors(z, x);
+    this._m.makeBasis(x, y, z.multiplyScalar(len / length)).setPosition(from);
   }
 
   _place(position, quaternion) {
