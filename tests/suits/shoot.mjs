@@ -32,7 +32,7 @@ async function loadPlaywright() {
 // (x right, y up from the bus floor, -z towards the front). Seats: x = ±0.75,
 // rows at z = -2.2, -1.3, -0.4, 0.5, 1.4 (seat 1 front left, 2 front right ...).
 const VIEWS = {
-  'seat4-looks-at-seat3': { from: [0.75, 1.18, -1.28], to: [-0.75, 0.85, -1.3], fov: 80 },
+  'seat4-looks-at-seat3': { from: [0.32, 1.18, -1.28], to: [-0.75, 0.85, -1.3], fov: 80 },
   'aisle-side': { from: [0.05, 1.35, -1.95], to: [-0.75, 0.7, -1.3], fov: 70 },
   'front-looking-back': { from: [0, 1.65, -3.1], to: [0, 0.75, -0.2], fov: 75 },
   'close-seat1': { from: [-0.45, 1.0, -2.95], to: [-0.75, 0.8, -2.2], fov: 60 },

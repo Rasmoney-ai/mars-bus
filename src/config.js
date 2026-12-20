@@ -46,7 +46,7 @@ export const SEATS = {
 // The other passengers wear a suit with a body (src/suits/). Choose one of
 // the styles in src/suits/index.js; ?suit=<id> in the address overrides it.
 export const SUIT = {
-  style: 'basic',
+  style: 'eva',
   // Pelvis point in seat space and the length of the torso up to the neck
   // (see src/suits/README.md).
   pelvis: [0, 0.5, 0.1],
