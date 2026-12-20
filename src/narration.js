@@ -7,7 +7,7 @@
 // In the shared ride (step 2) the teacher's computer plays the guide
 // instead, and this is switched off.
 
-import { NARRATION } from './config.js';
+import { ARRIVAL, NARRATION } from './config.js';
 
 const SPK = NARRATION.speaker;
 
@@ -18,6 +18,12 @@ export class Narration {
     // One entry per part of the ride that has a file.
     this.parts = [];
     for (const p of timeline.phases) {
+      if (p.type === 'arrival') {
+        // Its own recording, whatever the guide voice.
+        const a = ARRIVAL.speak;
+        if (a) this.parts.push({ name: a.name, folder: a.folder, start: p.t0 + (a.delay ?? 0), data: null, buffer: null, decoding: false, missing: false });
+        continue;
+      }
       const stop = p.type === 'drive' ? timeline.stops[p.to] : timeline.stops[p.stop];
       const name = p.type === 'drive' ? stop.speakOnWay : p.type === 'end' ? null : stop.speak;
       if (!name) continue;
@@ -51,7 +57,7 @@ export class Narration {
     const folder = NARRATION.voices[this.voice].folder;
     for (const part of this.parts) {
       Object.assign(part, { data: null, buffer: null, decoding: false, missing: false, gen });
-      fetch(`${folder}${part.name}.mp3`)
+      fetch(`${part.folder || folder}${part.name}.mp3`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
         .then((data) => { if (part.gen === gen) part.data = data; })
         .catch(() => { if (part.gen === gen) part.missing = true; });

@@ -135,6 +135,21 @@ export class Sound {
         this._tone(523, t + 0.45, 1.6, 0.18);
         this._tone(1046, t + 0.45, 0.7, 0.03);
         break;
+      case 'touchdown': {
+        // A soft, low thump when the landing craft touches the ground.
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.frequency.setValueAtTime(70, t);
+        osc.frequency.exponentialRampToValueAtTime(38, t + 0.5);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.35, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        osc.connect(g).connect(this.master);
+        osc.start(t);
+        osc.stop(t + 1);
+        break;
+      }
       case 'end':
         [523, 659, 784, 1046].forEach((f, i) => this._tone(f, t + i * 0.18, 1.1, 0.12));
         break;

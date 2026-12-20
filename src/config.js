@@ -63,6 +63,20 @@ export const BUS = {
 };
 
 // --- Timeline --------------------------------------------------------------
+// --- Arrival (before the bus ride) ------------------------------------------
+// The pupils sit in a landing craft that approaches Mars, enters the
+// atmosphere and lands next to the bus. Times in seconds from the start of
+// the arrival. Set to match the speak (Rasmus' recording) when it is there.
+export const ARRIVAL = {
+  seconds: 66,              // the whole arrival, until the bus ride starts
+  entryAt: 30,              // the craft enters the atmosphere (glow, dust)
+  landAt: 46,               // touchdown ("Forestil jer, at vi lige er landet ...")
+  fadeOutSeconds: 2.5,      // fade to black at the end of the arrival ...
+  fadeInSeconds: 2,         // ... and in again in the bus
+  // The speak for the arrival, the same whatever guide voice is chosen.
+  speak: { folder: 'audio/intro/', name: '00-traeningsprogrammet', delay: 2 },
+};
+
 export const TIMELINE = {
   introSeconds: 14,         // welcome (speak) before the countdown
   countdownSeconds: 5,      // 5-4-3-2-1, then departure

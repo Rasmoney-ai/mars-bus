@@ -20,7 +20,7 @@ function getModel() {
   return model;
 }
 
-function floorY() {
+export function floorY() {
   return -getModel().groundY;
 }
 
@@ -83,6 +83,22 @@ function buildExtras() {
   };
   box(INFO.w + 0.06, INFO.h + 0.06, 0.04, 0, F + INFO.y, INFO.z - 0.022, dark);
   for (const x of [-0.3, 0.3]) box(0.02, 0.2, 0.02, x, F + INFO.y + INFO.h / 2 + 0.1, INFO.z - 0.022, metal);
+  return group;
+}
+
+// Stands for the seat screens of the front row (also used in the lander).
+function buildStands() {
+  const F = floorY();
+  const dark = new THREE.MeshBasicMaterial({ color: '#2b2f34' });
+  const metal = new THREE.MeshBasicMaterial({ color: '#9ea3a8' });
+  const group = new THREE.Group();
+  group.name = 'screen-stands';
+  const box = (w, h, d, x, y, z, mat, rot = null) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.matrix.copy(compose(x, y, z, rot));
+    mesh.matrixAutoUpdate = false;
+    group.add(mesh);
+  };
   for (const seat of [1, 2]) {
     const s = seatInfo(seat);
     const z = s.z - PANEL.back - 0.02;
@@ -136,7 +152,9 @@ export class Bus {
     m.group.position.y = floorY();
     this.model = m.group;
     this.model.add(this.wheels);
-    this.group.add(this.model, buildExtras());
+    this.extras = buildExtras();
+    this.stands = buildStands();
+    this.group.add(this.model, this.extras, this.stands);
 
     this._m = new THREE.Matrix4();
     this._q = new THREE.Quaternion();
@@ -156,4 +174,19 @@ export class Bus {
     });
     this.wheels.instanceMatrix.needsUpdate = true;
   }
+}
+
+// Only the ten seats (same places and look as in the bus), for the lander
+// cabin of the arrival. Bus-local coordinates, like Bus.group.
+export function buildSeats() {
+  const m = buildMarsBus(THREE, { seatBackScale: BUS.seatBackScale, seatsOnly: true });
+  const cache = new Map();
+  m.group.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map((x) => toBasic(x, cache)) : toBasic(o.material, cache);
+  });
+  m.group.remove(m.group.getObjectByName('wheels'));
+  m.group.position.y = floorY();
+  m.group.name = 'seats';
+  return m.group;
 }

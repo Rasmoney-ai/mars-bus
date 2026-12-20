@@ -5,11 +5,12 @@
 // small steps; everything is computed from t.
 
 import * as THREE from 'three';
-import { RENDER, SEATS, NARRATION } from './config.js';
+import { RENDER, SEATS, NARRATION, ARRIVAL } from './config.js';
 import { Path, ROUTE } from './route.js';
 import { Timeline, smooth } from './timeline.js';
 import { createWorld } from './terrain.js';
-import { Bus, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
+import { Bus, buildSeats, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
+import { Arrival } from './arrival.js';
 import { PassengerView } from './passengers.js';
 import { PassengerSimulation } from './simulated.js';
 import { UserHands } from './hands.js';
@@ -87,6 +88,31 @@ cabinLight.position.set(0.6, 4, 1.5);
 bus.group.add(cabinLight, cabinLight.target);
 
 const screens = new CabinScreens(bus, screenPlacements(), timeline);
+
+// The arrival in the landing craft before the bus ride (see arrival.js).
+// The craft stands where the lander stands at the landing site.
+const arrival = new Arrival(buildSeats());
+bus.group.add(arrival.group);
+const arrivalState = { background: new THREE.Color(), fog: world.fog, world: true, engine: 0 };
+const landerPose = {
+  x: world.layout.lander.x, z: world.layout.lander.z,
+  y: world.terrain.heightAt(world.layout.lander.x, world.layout.lander.z),
+  heading: timeline.poseAt(ARRIVAL.seconds).heading, s: 0, v: 0,
+};
+let arrivalShown = null;
+function showArrival(on) {
+  if (on !== arrivalShown) {
+    arrivalShown = on;
+    arrival.group.visible = on;
+    bus.model.visible = bus.extras.visible = !on;
+    screens.info.mesh.visible = screens.dash.mesh.visible = !on;
+    world.lander.visible = !on; // we are sitting in it
+  }
+  const outside = !on || arrivalState.world;
+  world.group.visible = world.sky.visible = outside;
+  scene.background = on ? arrivalState.background : world.background;
+  scene.fog = on ? arrivalState.fog : world.fog;
+}
 const passengers = new PassengerView();
 bus.group.add(passengers.group);
 const simulation = new PassengerSimulation(timeline, world.layout);
@@ -310,11 +336,14 @@ function frame() {
   }
 
   timeline.view(t, settings.comfort, view);
-  bus.setPose(view.pose);
+  const inArrival = view.phase.type === 'arrival';
+  if (inArrival) arrival.update(t - view.phase.t0, arrivalState);
+  showArrival(inArrival);
+  bus.setPose(inArrival ? landerPose : view.pose);
   // World matrices of everything in the bus (panel, rig, hands) must match
   // this frame's bus pose before the hands and buttons are checked.
   bus.group.updateMatrixWorld(true);
-  world.update(view.pose);
+  world.update(inArrival ? landerPose : view.pose);
   rover.update(t);
 
   const status = timeline.status(t, settings.comfort, view.pose);
@@ -352,7 +381,7 @@ function frame() {
   const fadeLevel = Math.max(view.fade, switchFade);
   fade.visible = fadeLevel > 0.001;
   fade.material.opacity = fadeLevel;
-  sound.setEngine(view.pose.v, clock.playing);
+  sound.setEngine(inArrival ? arrivalState.engine * 3 : view.pose.v, clock.playing);
   narration.update(t, clock.playing);
   placeSpeaker();
 
@@ -380,10 +409,15 @@ function onResize() {
 window.addEventListener('resize', onResize);
 
 // Compile all shaders up front, so nothing stalls in the middle of the ride.
+// Everything visible at once, the landing craft too.
+arrival.group.visible = bus.model.visible = bus.extras.visible = true;
+screens.info.mesh.visible = screens.dash.mesh.visible = world.lander.visible = true;
+world.group.visible = world.sky.visible = true;
 fade.visible = true;
 interaction.cursor.visible = true;
 for (const r of interaction.rays) r.visible = true;
 renderer.compile(scene, camera);
+arrivalShown = null; // the first frame sets what is shown
 fade.visible = false;
 interaction.cursor.visible = false;
 for (const r of interaction.rays) r.visible = false;

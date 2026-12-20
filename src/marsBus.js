@@ -14,7 +14,7 @@
 //   app draws a live map on the sloping dashboard face (returned as dashFace).
 
 export function buildMarsBus(THREE, opts = {}) {
-  const { seatBackScale = 1, liveScreens = false } = opts; // APP
+  const { seatBackScale = 1, liveScreens = false, seatsOnly = false } = opts; // APP: seatsOnly = only the seats (for the lander cabin)
   const V2 = (x, y) => new THREE.Vector2(x, y);
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const S = 2048; // atlas size
@@ -323,6 +323,7 @@ export function buildMarsBus(THREE, opts = {}) {
   for (let z = -2.6; z < 3.3; z += 0.9) add('metal', BB(-0.1, 2.318, z, 0.1, 2.326, z + 0.3));
 
   // ---------- seats ----------
+  const seatMark = Object.fromEntries(Object.keys(parts).map((k) => [k, parts[k].length])); // APP
   const cushionG = extr(new THREE.Shape(rr(-0.21, -0.2, 0.21, 0.2, 0.06, 4)), 0.06, { bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
   const padG = extr(new THREE.Shape(rr(-0.2, 0.02, 0.2, 0.44, 0.06, 4)), 0.04, { bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
   const shellG = extr(new THREE.Shape(rr(-0.24, -0.02, 0.24, 0.5, 0.07, 4)), 0.03);
@@ -344,6 +345,7 @@ export function buildMarsBus(THREE, opts = {}) {
     add('sign', xf(atlasPlane(0.1, 0.1, R.num(number - 1)), [sx + aisle * 0.243, 0.78, sz + 0.27], [0, aisle > 0 ? Math.PI / 2 : -Math.PI / 2, 0]));
   });
 
+  const seatEnd = Object.fromEntries(Object.keys(parts).map((k) => [k, parts[k].length])); // APP
   // ---------- dashboard ----------
   const dashProfile = poly([[-3.79, 0], [-3.0, 0], [-3.0, 0.4], [-3.1, 0.7], [-3.66, 0.76], [-3.79, 0.4]]);
   add('trim', inBasis(extr(new THREE.Shape(dashProfile), 2.38), SIDE, V3(1.19, 0, 0)));
@@ -403,6 +405,8 @@ export function buildMarsBus(THREE, opts = {}) {
       add('metal', xf(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 8), [s * 0.9, -0.48, z + 0.12], [0.5 * s, 0, 0.55 * s]));
     });
   });
+
+  if (seatsOnly) for (const k of Object.keys(parts)) parts[k] = parts[k].slice(seatMark[k], seatEnd[k]); // APP
 
   // ---------- merge + bake ----------
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

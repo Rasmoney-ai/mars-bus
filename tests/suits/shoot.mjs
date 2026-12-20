@@ -36,6 +36,8 @@ const VIEWS = {
   'aisle-side': { from: [0.05, 1.35, -1.95], to: [-0.75, 0.7, -1.3], fov: 70 },
   'front-looking-back': { from: [0, 1.65, -3.1], to: [0, 0.75, -0.2], fov: 75 },
   'close-seat1': { from: [-0.45, 1.0, -2.95], to: [-0.75, 0.8, -2.2], fov: 60 },
+  'ahead-from-seat5': { from: [-0.75, 1.18, -0.38], to: [-0.2, 1.0, -5], fov: 85 },
+  'window-from-seat6': { from: [0.75, 1.18, -0.38], to: [4, 1.0, -1.5], fov: 85 },
   'behind-seat5': { from: [0.15, 1.55, 0.35], to: [-0.75, 0.75, -0.45], fov: 65 },
 };
 
@@ -61,7 +63,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(url);
-await page.waitForFunction(() => window.marsbus && !document.getElementById('btn-desktop').disabled, null, { timeout: 120_000 });
+await page.waitForFunction(() => window.marsbus && !document.getElementById('btn-desktop').disabled, null, { timeout: 120_000 })
+  .catch((err) => { console.log(JSON.stringify({ error: 'the page did not start', errors }, null, 2)); throw err; });
 await page.click('#btn-desktop');
 await page.waitForTimeout(1500);
 
