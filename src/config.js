@@ -42,6 +42,19 @@ export const SEATS = {
   ],
 };
 
+// --- Passengers' suits ------------------------------------------------------
+// The other passengers wear a suit with a body (src/suits/). Choose one of
+// the styles in src/suits/index.js; ?suit=<id> in the address overrides it.
+export const SUIT = {
+  style: 'eva',
+  // Pelvis point in seat space and the length of the torso up to the neck
+  // (see src/suits/README.md).
+  pelvis: [0, 0.5, 0.1],
+  torsoLength: 0.56,
+  // The torso turns with this share of the head's turn.
+  torsoYaw: 0.5,
+};
+
 // --- Bus -------------------------------------------------------------------
 export const BUS = {
   // Seat backs lowered to this share of the model's height, so pupils can
@@ -50,6 +63,22 @@ export const BUS = {
 };
 
 // --- Timeline --------------------------------------------------------------
+// --- Arrival (before the bus ride) ------------------------------------------
+// The pupils sit in a landing craft that approaches Mars, enters the
+// atmosphere and lands next to the bus. Times in seconds from the start of
+// the arrival. Set to match the speak (Rasmus' recording) when it is there.
+export const ARRIVAL = {
+  seconds: 73,              // the whole arrival, until the bus ride starts
+  entryAt: 35,              // the craft enters the atmosphere (glow, dust)
+  landAt: 51,               // touchdown, just before "Forestil jer ..." (0:52 in the recording)
+  fadeOutSeconds: 2,        // fade to black at the end, from the closing bang (1:11) ...
+  fadeInSeconds: 2,         // ... and in again in the bus
+  // The speak for the arrival (Rasmus' recording with music), the same
+  // whatever guide voice is chosen. Played as it is, without the bus
+  // loudspeaker sound.
+  speak: { folder: 'audio/intro/', name: '00-traeningsprogrammet', delay: 0, clean: true },
+};
+
 export const TIMELINE = {
   introSeconds: 14,         // welcome (speak) before the countdown
   countdownSeconds: 5,      // 5-4-3-2-1, then departure
@@ -63,14 +92,14 @@ export const TIMELINE = {
 // are simply skipped, so the ride also works without them.
 export const NARRATION = {
   // Two recordings of the same script, same file names in both folders.
-  // Rasmus' own voice is used; the ElevenLabs one is kept and can be chosen
-  // with ?voice=ai in the address (or by changing defaultVoice). Only the
-  // chosen voice is downloaded.
+  // The ElevenLabs voice (female guide) is used; Rasmus' own recording is
+  // kept and can be chosen with ?voice=rasmus in the address (or by changing
+  // defaultVoice). Only the chosen voice is downloaded.
   voices: {
     ai: { folder: 'audio/speak/', name: 'ElevenLabs' },
     rasmus: { folder: 'audio/speak-rasmus/', name: 'Rasmus' },
   },
-  defaultVoice: 'rasmus',
+  defaultVoice: 'ai',
   // Seconds from the start of a part until its speak begins, so it does not
   // talk over the signal at departure and the chime at each stop.
   delay: { start: 0.5, drive: 1.5, stop: 2.5 },

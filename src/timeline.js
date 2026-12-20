@@ -4,7 +4,7 @@
 // Rule: the same t always gives the same result. Nothing here is
 // accumulated frame by frame, and nothing is random.
 
-import { COMFORT, TIMELINE } from './config.js';
+import { ARRIVAL, COMFORT, TIMELINE } from './config.js';
 import { planDrive, sampleDrive } from './route.js';
 
 export class Timeline {
@@ -14,10 +14,15 @@ export class Timeline {
     const stops = this.stops;
 
     const phases = [];
-    const pre = TIMELINE.introSeconds + TIMELINE.countdownSeconds;
+    // First the arrival in the landing craft, then the bus waits at the
+    // landing site (welcome and countdown) and drives off.
+    const A = ARRIVAL.seconds;
+    this.arrivalSeconds = A;
+    phases.push({ type: 'arrival', t0: 0, t1: A, stop: 0 });
+    const pre = A + TIMELINE.introSeconds + TIMELINE.countdownSeconds;
     this.departureTime = pre;
-    phases.push({ type: 'start', t0: 0, t1: pre, stop: 0 });
-    stops[0].arrival = 0;
+    phases.push({ type: 'start', t0: A, t1: pre, stop: 0 });
+    stops[0].arrival = A;
     stops[0].departure = pre;
 
     let t = pre;
@@ -38,9 +43,9 @@ export class Timeline {
     this.phases = phases;
 
     // Sound cues on the timeline.
-    const events = [];
+    const events = [{ t: ARRIVAL.landAt, type: 'touchdown' }];
     for (let k = 0; k < TIMELINE.countdownSeconds; k++) {
-      events.push({ t: TIMELINE.introSeconds + k, type: 'beep' });
+      events.push({ t: A + TIMELINE.introSeconds + k, type: 'beep' });
     }
     events.push({ t: pre, type: 'go' });
     for (const p of phases) {
@@ -90,6 +95,12 @@ export class Timeline {
     const phase = this.phaseAt(Math.max(t, 0));
     out.phase = phase;
     out.fade = 0;
+    // Black between the landing craft and the bus.
+    if (phase.type === 'arrival') {
+      out.fade = smooth((t - (phase.t1 - ARRIVAL.fadeOutSeconds)) / ARRIVAL.fadeOutSeconds);
+    } else if (phase.type === 'start') {
+      out.fade = 1 - smooth((t - phase.t0) / ARRIVAL.fadeInSeconds);
+    }
     if (!comfort || phase.type !== 'drive') {
       this.poseAt(t, out.pose);
       return out;
@@ -122,11 +133,15 @@ export class Timeline {
       next: null, distance: null, eta: null,
       phase: phase.type,
     };
-    if (phase.type === 'start') {
+    if (phase.type === 'arrival') {
+      const tt = t - phase.t0;
+      st.title = tt < ARRIVAL.entryAt ? 'Vi nærmer os Mars' : tt < ARRIVAL.landAt ? 'Landing på Mars' : 'Vi er landet på Mars';
+      st.subtitle = tt < ARRIVAL.landAt ? 'Sid godt fast' : 'Bussen venter udenfor';
+    } else if (phase.type === 'start') {
       st.next = stops[1];
       st.distance = stops[1].s - pose.s;
       st.eta = stops[1].arrival - t;
-      if (t < TIMELINE.introSeconds) {
+      if (t - phase.t0 < TIMELINE.introSeconds) {
         st.title = 'Velkommen ombord på Mars-bussen';
         st.subtitle = 'Sid godt, og kig fremad';
       } else {
@@ -173,7 +188,7 @@ export class Timeline {
     }
   }
 
-  // Times the bus arrives at each stop (0 for the start).
+  // Times the bus arrives at each stop (the landing site when the bus ride starts).
   stopTimes() {
     return this.stops.map((s) => s.arrival);
   }

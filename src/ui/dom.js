@@ -53,7 +53,7 @@ export class DomUI {
     const scrub = $('hud-scrub');
     scrub.max = String(timeline.duration);
     scrub.addEventListener('input', () => actions.seek(parseFloat(scrub.value)));
-    for (const t of timeline.stopTimes().slice(1)) {
+    for (const t of timeline.stopTimes()) {
       const tick = document.createElement('span');
       tick.style.left = `${(t / timeline.duration) * 100}%`;
       $('hud-ticks').appendChild(tick);
