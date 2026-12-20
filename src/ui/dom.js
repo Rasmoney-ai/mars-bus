@@ -80,6 +80,8 @@ export class DomUI {
     $('opt-sim').checked = s.simulated;
     // The simulated passengers are only for the solo ride.
     $('opt-sim').closest('label').hidden = Boolean(joined);
+    // No comfort mode in the shared ride either: everyone rides along.
+    $('opt-comfort').closest('label').hidden = Boolean(joined);
     this._refreshVR();
   }
 

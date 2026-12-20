@@ -276,8 +276,14 @@ await test('two headsets enter VR on seats 3 and 4 and see each other on board',
   assert.equal(a.seat, 3);
   assert.equal(b.seat, 4);
   assert.equal(a.playing, false, 'the bus waits until someone starts the ride');
-  assert.equal(a.line, 'Er alle klar? Tryk Start');
-  return `both online; waiting at the landing site; seat screen says "${a.line}"`;
+  assert.equal(a.line, 'Venter på afgang');
+  // The tests below compare places in the bus, so move both to the bus at
+  // the landing site (in the landing craft before it, the seats stand in a
+  // ring, placed around each viewer).
+  const busStart = await A.evaluate(() => window.marsbus.timeline.arrivalSeconds + 3);
+  await A.evaluate((t) => window.marsbus.actions.seek(t), busStart);
+  await until(async () => Math.abs((await B.evaluate(rideState)).t - busStart) < 1e-6, 'both in the bus at the landing site');
+  return `both online; waiting for departure; seat screen says "${a.line}"`;
 });
 
 await test('each headset draws the other passenger exactly where that passenger is', async () => {
@@ -374,25 +380,19 @@ await test('a turning head is followed smoothly, and a hand out of sight disappe
   return `an 80° turn was seen in ${between} steps without going back (largest step ${biggest.toFixed(1)}°); untracked hand not drawn`;
 });
 
-await test('a pupil starts the ride for both with a finger on the seat screen', async () => {
+await test('the seat screens have no buttons; the ride starts for both at once', async () => {
   const before = await A.evaluate(rideState);
-  assert.deepEqual(before.buttons, ['play', 'comfort'], 'without a teacher the seat screen has a Start button');
-  const target = await A.evaluate(panelTarget, 'play');
+  assert.deepEqual(before.buttons, [], 'no buttons on the seat screen in the shared ride');
+  const comfort = await A.evaluate(() => { window.marsbus.actions.toggleComfort(); return window.marsbus.settings.comfort; });
+  assert.equal(comfort, false, 'no comfort mode in the shared ride');
   await A.setHead({ position: [0, 1.22, 0], yawDeg: 0, pitchDeg: -25 });
-  // A pointing hand near the screen, to learn where its fingertip is.
-  await A.setHand('right', { position: [target.hover[0], target.hover[1] + 0.05, target.hover[2] + 0.22], yawDeg: 0, pitchDeg: -20, rollDeg: 0, pose: 'point' });
-  const hand = await until(async () => { const o = await A.evaluate(ownInBus); return o.hands.right && o.hands.right.tipOwn && o.hands.right; }, 'the pointing hand is tracked');
-  const reach = sub(hand.tipOwn, hand.wristOwn);
-  await A.setHand('right', { position: sub(target.hover, reach) });
   await A.waitFrames(3);
-  await A.screenshot(join(OUT, 'seat3-finger-at-start-button.png'));
-  await A.setHand('right', { position: sub(target.press, reach) });
-  await until(async () => (await A.evaluate(rideState)).playing, 'the ride runs in the headset that pressed Start', 20_000);
+  await A.screenshot(join(OUT, 'seat3-screen-without-buttons.png'));
+  // Without the teacher's page open, the space key on a computer still starts it.
+  await A.evaluate(() => window.marsbus.actions.play());
+  await until(async () => (await A.evaluate(rideState)).playing, 'the ride runs in the headset that started it', 20_000);
   await until(async () => (await B.evaluate(rideState)).playing, 'the ride runs in the other headset', 20_000);
-  await A.setHand('right', { position: sub(target.hover, reach) });
-  await A.waitFrames(2);
-  await A.setHand('right', null);
-  return 'the fingertip touched "Start" in seat 3; the ride started in both headsets';
+  return 'seat screens show only text; comfort mode stays off; the ride started in both headsets';
 });
 
 await test('both headsets show the same moment of the ride', async () => {
@@ -410,8 +410,8 @@ await test('both headsets show the same moment of the ride', async () => {
   // test (net-clients.mjs) measures the clock itself.
   assert.ok(typical < 250, `ride times ${typical.toFixed(0)} ms apart`);
 
-  // Seat 4 pauses on its seat screen: both stop at exactly the same time.
-  await B.evaluate(() => window.marsbus.panel.press('pause'));
+  // Seat 4 pauses (space key on a computer): both stop at exactly the same time.
+  await B.evaluate(() => window.marsbus.actions.pause());
   await until(async () => !(await A.evaluate(rideState)).playing && !(await B.evaluate(rideState)).playing, 'both paused', 20_000);
   await A.waitFrames(3);
   await B.waitFrames(3);
@@ -435,7 +435,6 @@ await test("the teacher's page takes over: it starts, moves and pauses the ride 
 
   // The pupils can no longer steer.
   const a = await until(async () => { const s = await A.evaluate(rideState); return s.control && !s.canControl && s; }, 'seat 3 knows the teacher steers');
-  await until(async () => (await A.evaluate(rideState)).buttons.join() === 'comfort', 'the seat screen only has the comfort button');
   await A.evaluate(() => window.marsbus.actions.play());
   await sleep(700);
   const refused = await A.evaluate(rideState);
