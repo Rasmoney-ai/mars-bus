@@ -86,22 +86,22 @@ export function buildSuit(THREE, { detail = 0.5 } = {}) {
   ], 14, [1, 0.68]), WHITE);
   // shoulders
   for (const s of [-1, 1]) k.add('plain', k.ball([s * 0.185, 0.41, 0.0], 0.082, [1, 1, 1], 10, 6), WHITE);
-  // chest control box with buttons (tilted a little upwards)
-  const tilt = [-0.15, 0, 0], cz = -0.172;
-  k.add('plain', k.box([0, 0.285, cz], [0.18, 0.1, 0.07], tilt), '#e6e4de');
-  k.add('plain', k.box([0, 0.29, cz - 0.036], [0.14, 0.066, 0.008], tilt), DARK);
+  // flat chest control panel with buttons, close to the chest (tilted a little upwards)
+  const tilt = [-0.15, 0, 0], cz = -0.15;
+  k.add('plain', k.box([0, 0.285, cz], [0.17, 0.095, 0.034], tilt), '#e6e4de');
+  k.add('plain', k.box([0, 0.29, cz - 0.017], [0.13, 0.062, 0.006], tilt), DARK);
   const btn = [['#e04a3a', -0.045], ['#f0c440', -0.017], ['#4cbf6a', 0.011]];
-  for (const [c, bx] of btn) k.add('plain', k.box([bx, 0.3, cz - 0.042], [0.018, 0.018, 0.01], tilt), c);
-  k.add('plain', k.tube([0.045, 0.297, cz - 0.038], [0.045, 0.297, cz - 0.05], 0.013, 0.013, 8), '#cfd3d7'); // dial
+  for (const [c, bx] of btn) k.add('plain', k.box([bx, 0.3, cz - 0.02], [0.018, 0.018, 0.006], tilt), c);
+  k.add('plain', k.tube([0.045, 0.297, cz - 0.018], [0.045, 0.297, cz - 0.026], 0.013, 0.013, 8), '#cfd3d7'); // dial
   if (near) {
-    k.add('plain', k.box([0, 0.272, cz - 0.042], [0.1, 0.012, 0.006], tilt), '#7fc4e8'); // little display strip
-    for (const s of [-1, 1]) k.add('plain', k.box([s * 0.055, 0.345, cz + 0.005], [0.022, 0.018, 0.03]), GREY); // knobs on top
+    k.add('plain', k.box([0, 0.272, cz - 0.02], [0.1, 0.012, 0.004], tilt), '#7fc4e8'); // little display strip
+    for (const s of [-1, 1]) k.add('plain', k.box([s * 0.055, 0.338, cz + 0.004], [0.022, 0.014, 0.018]), GREY); // knobs on top
   }
   // hose connectors on the lower chest
   for (const [s, c] of [[-1, '#3a78c8'], [1, '#d0503e']]) {
-    const p = [s * 0.12, 0.21, -0.13], q = [s * 0.148, 0.196, -0.185];
-    k.add('plain', k.tube(p, q, 0.022, 0.02, 8), METAL);
-    k.add('plain', k.tube(q, [s * 0.153, 0.193, -0.202], 0.025, 0.025, 8), c);
+    const p = [s * 0.12, 0.21, -0.12], q = [s * 0.13, 0.205, -0.148];
+    k.add('plain', k.tube(p, q, 0.02, 0.019, 8), METAL);
+    k.add('plain', k.tube(q, [s * 0.132, 0.204, -0.16], 0.023, 0.023, 8), c);
   }
   const torso = k.take();
 
