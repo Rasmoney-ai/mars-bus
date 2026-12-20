@@ -24,7 +24,7 @@ export class PassengerSimulation {
       cliff: { ...layout.rover, y: 1 },
       crater: { ...layout.crater, y: -layout.crater.depth * 0.6 },
       dunes: { ...layout.dunes, y: 1 },
-      base: { ...layout.base, y: 5 },
+      base: { ...layout.base, y: 2 },
     };
     this.stopTargets = timeline.stops.map((stop) => {
       const target = targets[stop.id];

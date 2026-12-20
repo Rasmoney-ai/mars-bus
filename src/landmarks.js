@@ -10,6 +10,8 @@ import { MeshBuilder, compose, bakedMaterial, shadeFactor } from './util/mesh.js
 import { worldLight, headingVectors, sunDirection } from './terrain.js';
 import { buildLander } from './lander.js';
 import { buildMarsBaseSite } from './marsBaseSite.js';
+import { buildBuildingSite } from './buildingSite.js';
+import { siteStyle } from './config.js';
 import { buildCuriosity } from './curiosity.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -210,7 +212,8 @@ function buildBaseGroup(terrain) {
     c.set(terrain.surfaceColor(p.x + Math.cos(a) * 62, p.z + Math.sin(a) * 62));
     r += c.r / 12; g += c.g / 12; bl += c.b / 12;
   }
-  const { group } = buildMarsBaseSite(THREE, { sunDir, groundColor: `#${c.setRGB(r, g, bl).getHexString()}` });
+  const build = siteStyle() === 'base' ? buildMarsBaseSite : buildBuildingSite;
+  const { group } = build(THREE, { sunDir, groundColor: `#${c.setRGB(r, g, bl).getHexString()}` });
   group.position.set(p.x, terrain.heightAt(p.x, p.z), p.z);
   group.quaternion.copy(q);
   return group;

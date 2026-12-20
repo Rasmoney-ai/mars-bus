@@ -7,7 +7,7 @@
 // Coordinates: x = east, z = south, y = up. Heading 0 means driving
 // north (-z); a positive heading change is a left turn.
 
-import { COMFORT, TIMELINE } from './config.js';
+import { COMFORT, TIMELINE, SITE, siteStyle } from './config.js';
 
 const DEG = Math.PI / 180;
 
@@ -64,8 +64,7 @@ export const ROUTE = [
   { straight: 75 },
   {
     stop: {
-      id: 'base', name: 'Marsbasen', look: 'front',
-      text: 'Velkommen til Marsbasen!', final: true,
+      id: 'base', ...SITE.names[siteStyle()], look: 'front', final: true,
       speakOnWay: '08-mod-basen', speak: '09-marsbasen',
     },
   },
