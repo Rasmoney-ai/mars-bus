@@ -28,6 +28,13 @@ function suitModule() {
 
 const MAX = SEATS.count;
 
+// Every seat where it is in the bus, facing forward.
+const _v = new THREE.Vector3();
+function defaultPlace(seat, matrix) {
+  seatOrigin(seat, _v);
+  return matrix.makeTranslation(_v.x, _v.y, _v.z);
+}
+
 // --- Renderer ------------------------------------------------------------------
 
 // Passengers further away than this (metres from your seat) are drawn with
@@ -100,6 +107,11 @@ export class PassengerView {
     this.seatColors = SEATS.colors.map((c) => new THREE.Color(c));
     this._origin = new THREE.Vector3();
     this._own = new THREE.Vector3();
+    // Seat space -> bus space for the passenger being drawn (where its seat
+    // is and which way it faces), and its rotation.
+    this._seat = new THREE.Matrix4();
+    this._seatQ = new THREE.Quaternion();
+    this._ownM = new THREE.Matrix4();
     this._p = new THREE.Vector3();
     this._q = new THREE.Quaternion();
     this._s = new THREE.Vector3(1, 1, 1);
@@ -124,17 +136,24 @@ export class PassengerView {
 
   // passengers: array of passenger data (see top of file).
   // ownSeat: this user's seat, never drawn.
-  update(passengers, ownSeat) {
+  // place(seat, matrix): optional, sets the seat-space -> bus matrix of a
+  // seat (used in the landing craft, where the seats stand in a ring).
+  // Without it every seat is where it is in the bus.
+  update(passengers, ownSeat, place = null) {
+    const seatMatrix = place || defaultPlace;
     for (const set of Object.values(this.sets)) {
       set.n = 0;
       set.arms = 0;
       set.counts.rest[-1] = set.counts.rest[1] = set.counts.point[-1] = set.counts.point[1] = 0;
       for (const sign of set.signs) sign.visible = false;
     }
-    seatOrigin(ownSeat, this._own);
+    seatMatrix(ownSeat, this._ownM);
+    this._own.setFromMatrixPosition(this._ownM);
     for (const p of passengers) {
       if (!p || p.seat === ownSeat || p.seat < 1 || p.seat > MAX) continue;
-      seatOrigin(p.seat, this._origin);
+      seatMatrix(p.seat, this._seat);
+      this._origin.setFromMatrixPosition(this._seat);
+      this._seatQ.setFromRotationMatrix(this._seat);
       const set = this._origin.distanceTo(this._own) > FAR ? this.sets.far : this.sets.near;
       const head = p.head;
       if (head) {
@@ -187,7 +206,7 @@ export class PassengerView {
     };
 
     // Legs: fixed on the seat.
-    this._m.makeTranslation(this._origin.x, this._origin.y, this._origin.z);
+    this._m.copy(this._seat);
     put(parts.legs, n, this._m);
 
     // Torso: from the pelvis up to the helmet's neck ring, turned with part
@@ -219,12 +238,12 @@ export class PassengerView {
       const S = this._sh.set(side * set.suit.shoulder[0], set.suit.shoulder[1], set.suit.shoulder[2]).applyMatrix4(T);
       const h = hands[i];
       // A hand that is not tracked rests on the thigh.
-      const W = h ? this._wr.fromArray(h.position).add(this._origin) : this._wr.set(side * 0.13, 0.57, -0.22).add(this._origin);
+      const W = (h ? this._wr.fromArray(h.position) : this._wr.set(side * 0.13, 0.57, -0.22)).applyMatrix4(this._seat);
       const u = this._u.copy(W).sub(S);
       let d = u.length();
       u.normalize();
       // Elbows point outwards, down and a bit back.
-      const pole = this._pole.set(side * 0.55, -1, 0.35).addScaledVector(u, 0);
+      const pole = this._pole.set(side * 0.55, -1, 0.35).applyQuaternion(this._seatQ);
       pole.addScaledVector(u, -pole.dot(u)).normalize();
       const E = this._el;
       if (d >= a + b) {
@@ -256,8 +275,8 @@ export class PassengerView {
   }
 
   _place(position, quaternion) {
-    this._p.set(position[0], position[1], position[2]).add(this._origin);
-    this._q.set(quaternion[0], quaternion[1], quaternion[2], quaternion[3]);
+    this._p.set(position[0], position[1], position[2]).applyMatrix4(this._seat);
+    this._q.set(quaternion[0], quaternion[1], quaternion[2], quaternion[3]).premultiply(this._seatQ);
     this._m.compose(this._p, this._q, this._s);
   }
 }
