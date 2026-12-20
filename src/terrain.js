@@ -670,6 +670,7 @@ export function createWorld(path) {
     background,
     layout: terrain.layout,
     rover: landmarks.userData.rover,
+    lander: landmarks.userData.lander,
     // Keep the sky centred on the bus (it never rotates).
     update(pose) {
       sky.position.set(pose.x, 0, pose.z);

@@ -286,7 +286,9 @@ export function buildLandmarks(terrain) {
   poleMesh.matrixAutoUpdate = false;
   group.add(poleMesh, signs);
   group.add(buildBaseGroup(terrain));
-  group.add(buildLanderGroup(terrain));
+  const lander = buildLanderGroup(terrain);
+  group.add(lander);
+  group.userData.lander = lander;
   const rover = buildRoverGroup(terrain);
   group.add(rover.group);
   group.userData.rover = rover;
