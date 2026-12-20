@@ -1,5 +1,6 @@
 // Simulated passengers for trying the ride alone. They look around a bit
-// and now and then point out of the window, especially at the stops.
+// and now and then look out at something, especially at the stops. Their
+// hands stay in their lap.
 //
 // Everything is a pure function of the ride time t and the seat number:
 // no randomness during the ride, so the same t always looks the same.
@@ -12,7 +13,7 @@ import { hash2, smoothstep } from './util/noise.js';
 
 const DEG = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0);
-const SLOT = 18; // seconds per "maybe point out of the window" slot while driving
+const SLOT = 18; // seconds per "maybe look out of the window" slot while driving
 
 export class PassengerSimulation {
   constructor(timeline, layout) {
@@ -50,13 +51,7 @@ export class PassengerSimulation {
     this._head = new THREE.Vector3();
     this._q = new THREE.Quaternion();
     this._qa = new THREE.Quaternion();
-    this._qb = new THREE.Quaternion();
     this._e = new THREE.Euler(0, 0, 0, 'YXZ');
-    this._m = new THREE.Matrix4();
-    this._x = new THREE.Vector3();
-    this._y = new THREE.Vector3();
-    this._z = new THREE.Vector3();
-    this._p = new THREE.Vector3();
     this._rest = new THREE.Vector3();
   }
 
@@ -70,9 +65,9 @@ export class PassengerSimulation {
     return this.list;
   }
 
-  // How strongly passenger `n` is pointing at time t, and at what.
+  // How strongly passenger `n` is looking at something at time t, and at what.
   // Returns weight 0..1 and sets this._dir (seat space, not normalised).
-  _pointing(n, t, phase, head) {
+  _lookingAt(n, t, phase, head) {
     let w = 0;
     const info = seatInfo(n);
     if (phase.type === 'stop' || phase.type === 'start') {
@@ -127,16 +122,14 @@ export class PassengerSimulation {
       0.01 * Math.sin(t * 0.5 + h(10) * 6),
     );
 
-    // Pointing overrides the head direction and raises one hand.
-    const w = this._pointing(n, t, phase, head);
-    let handIndex = -1;
+    // Looking at something overrides the head direction.
+    const w = this._lookingAt(n, t, phase, head);
     if (w > 0) {
       const d = this._dir.normalize();
       const tyaw = Math.max(-100 * DEG, Math.min(100 * DEG, Math.atan2(-d.x, -d.z)));
       const tpitch = Math.asin(Math.max(-0.8, Math.min(0.8, d.y)));
       yaw = lerpAngle(yaw, tyaw, w);
       pitch = pitch + (tpitch - pitch) * w;
-      handIndex = d.x < 0 ? 0 : 1;
     }
 
     p.head.position[0] = head.x; p.head.position[1] = head.y; p.head.position[2] = head.z;
@@ -153,22 +146,7 @@ export class PassengerSimulation {
         -0.25 + 0.008 * Math.sin(t * 0.4 + h(22 + i) * 6),
       );
       this._qa.setFromEuler(this._e.set(-0.35, side * 0.3, -side * 0.25, 'YXZ'));
-      if (i === handIndex) {
-        const d = this._dir;
-        // Arm from the shoulder, stretched towards the target.
-        this._p.set(head.x + side * 0.16, head.y - 0.24, head.z + 0.06).addScaledVector(d, 0.5);
-        this._z.copy(d).negate();
-        this._x.crossVectors(UP, this._z).normalize();
-        this._y.crossVectors(this._z, this._x);
-        this._m.makeBasis(this._x, this._y, this._z);
-        this._qb.setFromRotationMatrix(this._m);
-        const e = smoothstep(0, 1, w);
-        rest.lerp(this._p, e);
-        this._qa.slerp(this._qb, e);
-        hand.pose = w > 0.6 ? 'point' : 'rest';
-      } else {
-        hand.pose = 'rest';
-      }
+      hand.pose = 'rest';
       hand.position[0] = rest.x; hand.position[1] = rest.y; hand.position[2] = rest.z;
       this._qa.toArray(hand.quaternion);
     }

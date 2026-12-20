@@ -42,6 +42,19 @@ export const SEATS = {
   ],
 };
 
+// --- Passengers' suits ------------------------------------------------------
+// The other passengers wear a suit with a body (src/suits/). Choose one of
+// the styles in src/suits/index.js; ?suit=<id> in the address overrides it.
+export const SUIT = {
+  style: 'eva',
+  // Pelvis point in seat space and the length of the torso up to the neck
+  // (see src/suits/README.md).
+  pelvis: [0, 0.5, 0.1],
+  torsoLength: 0.56,
+  // The torso turns with this share of the head's turn.
+  torsoYaw: 0.5,
+};
+
 // --- Bus -------------------------------------------------------------------
 export const BUS = {
   // Seat backs lowered to this share of the model's height, so pupils can

@@ -394,4 +394,4 @@ vr.checkSupport().then(({ supported, message }) => dom.setVRStatus(supported, me
 document.getElementById('btn-desktop').disabled = false;
 
 // For testing in the browser console.
-window.marsbus = { clock, timeline, settings, narration, actions, renderer, scene, network, desktop, world, panel, interaction };
+window.marsbus = { clock, timeline, settings, narration, actions, renderer, scene, network, desktop, world, panel, interaction, camera, rig, bus, passengers, simulation };
