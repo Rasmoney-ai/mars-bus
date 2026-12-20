@@ -1,1 +1,4 @@
+node_modules/
+.wrangler/
+tests/shared-ride/out/
 tests/suits/out/
