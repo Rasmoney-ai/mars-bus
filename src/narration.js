@@ -21,7 +21,7 @@ export class Narration {
       if (p.type === 'arrival') {
         // Its own recording, whatever the guide voice.
         const a = ARRIVAL.speak;
-        if (a) this.parts.push({ name: a.name, folder: a.folder, start: p.t0 + (a.delay ?? 0), data: null, buffer: null, decoding: false, missing: false });
+        if (a) this.parts.push({ name: a.name, folder: a.folder, clean: !!a.clean, start: p.t0 + (a.delay ?? 0), data: null, buffer: null, decoding: false, missing: false });
         continue;
       }
       const stop = p.type === 'drive' ? timeline.stops[p.to] : timeline.stops[p.stop];
@@ -107,7 +107,7 @@ export class Narration {
     this._stop();
     const source = ctx.createBufferSource();
     source.buffer = want.buffer;
-    source.connect(this.out);
+    source.connect(want.clean ? this.clean : this.out);
     source.start(0, offset);
     this.playing = { part: want, source, ctxStart: ctx.currentTime, offset };
   }
@@ -136,6 +136,10 @@ export class Narration {
   // Loudspeaker sound: volume -> small-speaker EQ -> gentle compression ->
   // a panner at the ceiling speaker (dry) plus a little cabin echo (wet).
   _buildChain(ctx) {
+    // Finished mixes (the arrival, with music) are played as they are.
+    this.clean = ctx.createGain();
+    this.clean.gain.value = NARRATION.volume;
+    this.clean.connect(this.sound.master);
     const out = ctx.createGain();
     out.gain.value = NARRATION.volume;
     const hp = ctx.createBiquadFilter();
