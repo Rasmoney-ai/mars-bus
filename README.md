@@ -54,7 +54,7 @@ Sådan gør man:
 3. Alle går ind i VR, sidder ned, kigger lige frem og holder Meta-knappen inde for at rette billedet ind.
 4. Læreren trykker **Start turen**.
 
-Uden lærerens side kan en passager starte turen på skærmen foran sin plads. Vælg et navn til turen, som ikke er let at gætte: Alle, der kender navnet, kan stige på.
+I den fælles tur er der ingen knapper på skærmen foran pladserne og ingen komforttilstand: Læreren styrer turen, og en elev, der får det dårligt, tager brillen af. Uden lærerens side kan turen startes med mellemrumstasten på en computer, der er med i turen. Vælg et navn til turen, som ikke er let at gætte: Alle, der kender navnet, kan stige på.
 
 Stil stolene som sæderne i bussen (to og to med midtergang) og med en armslængde imellem. Man ser de andres handsker, men de virkelige hænder er ikke nødvendigvis præcis dér.
 

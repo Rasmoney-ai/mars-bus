@@ -30,19 +30,19 @@ export class SeatPanel {
     this.state = state;
     const msg = now < this.messageUntil ? this.message : '';
     const buttons = [];
-    // In the shared ride the teacher's page steers; then only the comfort
-    // button is shown here (state.canControl is false).
-    if (state.canControl === false) { /* no ride buttons */ }
+    // In the shared ride the screen has no buttons, only the text
+    // (state.buttons is false).
+    if (state.buttons === false) { /* no buttons */ }
     else if (state.ended) buttons.push({ id: 'restart', label: 'Kør igen', primary: true });
     else if (state.playing) buttons.push({ id: 'pause', label: 'Pause' });
     else {
       buttons.push({ id: 'play', label: state.started ? 'Fortsæt' : 'Start', primary: true });
       if (state.started) buttons.push({ id: 'restart', label: 'Forfra' });
     }
-    buttons.push({ id: 'comfort', label: state.comfort ? 'Komfort: til' : 'Komfort: fra' });
+    if (state.buttons !== false) buttons.push({ id: 'comfort', label: state.comfort ? 'Komfort: til' : 'Komfort: fra' });
     // Layout: equal-width buttons along the bottom.
     const gap = 16, y = 128, h = 104;
-    const w = (W - gap * (buttons.length + 1)) / buttons.length;
+    const w = buttons.length ? (W - gap * (buttons.length + 1)) / buttons.length : 0;
     buttons.forEach((b, i) => Object.assign(b, { x: gap + i * (w + gap), y, w, h }));
     this.buttons = buttons;
 
@@ -56,7 +56,9 @@ export class SeatPanel {
       ctx.fillStyle = msg ? '#6fe39a' : '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      fitText(ctx, msg || state.line || '', W / 2, 66, W - 40, 38);
+      // Without buttons the text gets the whole screen.
+      const textY = buttons.length ? 66 : H / 2;
+      fitText(ctx, msg || state.line || '', W / 2, textY, W - 40, buttons.length ? 38 : 46);
       for (const b of buttons) {
         const hot = this.hover === b.id;
         ctx.fillStyle = b.primary ? (hot ? '#ffb45c' : '#e0772f') : (hot ? '#4d6b88' : '#2e4a66');

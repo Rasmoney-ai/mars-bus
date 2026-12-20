@@ -140,6 +140,7 @@ const network = createNetwork({
 });
 const shared = network !== null;
 const clock = shared ? network.clock : new LocalClock(timeline.duration);
+if (shared) settings.comfort = false;
 const sound = new Sound();
 const rover = new RoverMotion(world.rover, world.layout.rover, world.layout.stop.cliff,
   timeline.stops.find((st) => st.id === 'cliff').arrival, world.terrain);
@@ -181,6 +182,7 @@ const actions = {
     else setSeat(n);
   },
   setComfort(on) {
+    if (shared) on = false; // no comfort mode in the shared ride
     settings.comfort = on;
     dom.refreshSettings();
     saveSettingsToUrl();
@@ -193,6 +195,7 @@ const actions = {
   // During the ride, switching comfort mode fades through black, so the
   // view never jumps.
   toggleComfort() {
+    if (shared) return;
     if (!clock.playing) actions.setComfort(!settings.comfort);
     else if (!comfortSwitch) comfortSwitch = { to: !settings.comfort, start: performance.now(), done: false };
   },
@@ -465,7 +468,7 @@ function frame() {
   let line = status.big ? `${status.title} ${status.big}` : status.title;
   if (shared) {
     if (offlineSince && now - offlineSince > 3000) line = 'Forbindelsen er afbrudt. Prøver igen …';
-    else if (t <= 0 && !clock.playing) line = network.canControl ? 'Er alle klar? Tryk Start' : 'Venter på afgang';
+    else if (t <= 0 && !clock.playing) line = 'Venter på afgang';
     if (settings.debug) line += ` · ${network.riders} om bord · ${network.rtt === null ? '?' : Math.round(network.rtt)} ms`;
   }
   panel.update({
@@ -473,8 +476,9 @@ function frame() {
     started: t > 0,
     ended: t >= timeline.duration,
     comfort: settings.comfort,
-    // Shared ride: only the teacher's page (or, without one, anyone) steers.
-    canControl: !shared || network.canControl,
+    // Shared ride: no buttons on the seat screen, only texts. The teacher's
+    // page steers the ride (a pupil who feels unwell takes the headset off).
+    buttons: !shared,
     line: settings.debug ? `${line} · ${fps} fps` : line,
   }, now);
 
