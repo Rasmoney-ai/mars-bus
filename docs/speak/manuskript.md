@@ -1,8 +1,8 @@
 # Manuskript til speak
 
-Hele turen bliver ét samlet lydspor med speak og musik, der starter ved 0:00 og følger turen til ende. Lydsporet følger turens tid: Ved pause holder det pause, og springer man frem eller tilbage, fortsætter det det rigtige sted.
+Busturen bliver ét samlet lydspor med speak og musik. Det starter, når bussen toner frem ved landingspladsen lige efter indflyvningen, og følger turen til ende. Indflyvningen har sin egen lydfil og er ikke en del af det. Lydsporet følger turens tid: Ved pause holder det pause, og springer man frem eller tilbage, fortsætter det det rigtige sted.
 
-Oplevelsen spiller stadig sine egne lyde oven i: motorbrummen, et bump ved landingen, nedtællingens bip ved 1:27-1:31, en ding-dong ved hvert stop og to toner, når bussen kører videre. Lad være med at lægge tale lige oven i dem.
+Oplevelsen spiller stadig sine egne lyde oven i: motorbrummen, nedtællingens bip ved 0:14-0:18, en ding-dong ved hvert stop og to toner, når bussen kører videre. Lad være med at lægge tale lige oven i dem.
 
 **Længde:** En god rettesnor er ca. 2 ord i sekundet, når man taler roligt til børn. Passer et afsnit ikke ind i sin plads, kan stoppene flyttes, så turen passer til lyden.
 
@@ -14,18 +14,17 @@ Tiderne er fra lydsporets start (m:ss). Kolonnen "Tale fra" giver et par sekunde
 
 | Nr. | Afsnit | Tale fra | Slutter | Plads til | Ca. ord |
 |---|---|---|---|---|---|
-| 0 | Indflyvning til Mars (din indtaling findes allerede) | 0:00 | 1:13 | 73 sek. | 150 |
-| 1 | Velkomst ved landingsmodulet | 1:14 | 1:27 | 13 sek. | 25 |
-| 2 | Kørsel mod Murray Buttes | 1:34 | 2:43 | 69 sek. | 110-130 |
-| 3 | Stop: Murray Buttes og Curiosity | 2:45 | 3:16 | 30 sek. | 60 |
-| 4 | Kørsel mod Krateret | 3:17 | 4:25 | 67 sek. | 110-130 |
-| 5 | Stop: Krateret | 4:27 | 4:50 | 22 sek. | 40 |
-| 6 | Kørsel mod Sandklitterne | 4:51 | 6:01 | 70 sek. | 110-130 |
-| 7 | Stop: Sandklitterne | 6:04 | 6:26 | 22 sek. | 40 |
-| 8 | Kørsel mod Byggepladsen | 6:28 | 7:45 | 77 sek. | 120-140 |
-| 9 | Ankomst til Byggepladsen | 7:47 | 8:10 | 22 sek. | 40 |
+| 1 | Velkomst ved landingsmodulet | 0:01 | 0:14 | 13 sek. | 25 |
+| 2 | Kørsel mod Murray Buttes | 0:21 | 1:30 | 69 sek. | 110-130 |
+| 3 | Stop: Murray Buttes og Curiosity | 1:32 | 2:03 | 30 sek. | 60 |
+| 4 | Kørsel mod Krateret | 2:04 | 3:12 | 67 sek. | 110-130 |
+| 5 | Stop: Krateret | 3:14 | 3:37 | 22 sek. | 40 |
+| 6 | Kørsel mod Sandklitterne | 3:38 | 4:48 | 70 sek. | 110-130 |
+| 7 | Stop: Sandklitterne | 4:51 | 5:13 | 22 sek. | 40 |
+| 8 | Kørsel mod Byggepladsen | 5:15 | 6:32 | 77 sek. | 120-140 |
+| 9 | Ankomst til Byggepladsen | 6:34 | 6:57 | 22 sek. | 40 |
 
-Faste tidspunkter i billedet: fartøjet går ind i atmosfæren ved 0:35 og lander ved 0:51, billedet toner til sort ved 1:11, og bussen kører ved 1:32. Hele turen varer 8 min. 10 sek.
+Faste tidspunkter: bussen kører ved 0:19, og turen slutter ved 6:57.
 
 Manuskriptet findes også som Word-fil: `docs/speak/manuskript.docx`. Den laves ud fra denne fil, så ret her først.
 
@@ -33,33 +32,16 @@ Teksterne herunder er **udkast**. Ret dem frit.
 
 ---
 
-## 0. Indflyvning til Mars
-
-- **Tid:** 0:00-1:13 (din indtaling med musik ligger allerede i `audio/intro/`)
-- **Eleverne ser:** De sidder i landingsfartøjet i en rundkreds med ryggen mod midten og ser Mars vokse i deres vindue. Ved 0:35 gløder vinduerne orange, og fartøjet går ned gennem støv. Ved 0:51 lander det, og støvet lægger sig. Ved 1:11 toner billedet til sort, og ved 1:13 sidder de i bussen.
-
-> Kære elever. Tak, fordi I er så modige. I er nemlig de første i verden, som skal teste astronauternes træningsprogram, som skal sikre deres muligheder for at overleve på Mars i fremtiden.
->
-> Astronauternes træningsprogram foregår dels i virtual reality og dels i virkeligheden, og begge steder arbejder vi med at lære at overleve på en fremmed planet som Mars.
->
-> For når man skal klare sig godt i verden, er det nemlig rigtig godt at vide noget om sine omgivelser og om naturen rundt om os. Det gælder på Jorden, men det er mindst lige så vigtigt på en øde planet som Mars.
->
-> Så velkommen til træningsprogrammet.
->
-> Forestil jer, at vi lige er landet på den røde planet Mars. Vi er blevet hentet i en selvkørende bus og skal nu fragtes til vores startsted: Mars-lab, hvor vi skal samle materialer og bygge idéer til vores kommende baser på Mars.
->
-> Nyd turen.
-
 ## 1. Velkomst ved landingsmodulet
 
-- **Tid:** 1:14-1:27, ca. 13 sekunder
+- **Tid:** 0:01-0:14, ca. 13 sekunder
 - **Eleverne ser:** Bussen holder ved landingspladsen. Landingsmodulet LM-03, som de er kommet med, står til højre. Derefter tæller skærmen ned 5-4-3-2-1 med bip, og bussen kører.
 
 > Velkommen til Mars, og velkommen ombord på bussen R-10. Jeg er jeres guide på turen ud til byggepladsen. Sid godt, og kig ud ad vinduerne. Vi kører om lidt.
 
 ## 2. Kørsel mod Murray Buttes
 
-- **Tid:** 1:34-2:43, ca. 69 sekunder
+- **Tid:** 0:21-1:30, ca. 69 sekunder
 - **Eleverne ser:** Bussen kører væk fra landingsmodulet ad en jævn vej med et blødt sving til højre og så til venstre. Rødbrunt, stenet landskab, butterscotch-farvet himmel og støvdis. De høje lagdelte klipper kommer til syne forude.
 
 > Bag os står landingsmodulet, der har fløjet jer ned fra rumskibet. Nu kører bussen helt af sig selv. Den finder selv vejen ud til byggepladsen, og den kører roligt, så I kan nå at kigge.
@@ -74,14 +56,14 @@ Teksterne herunder er **udkast**. Ret dem frit.
 
 ## 3. Stop: Murray Buttes og Curiosity
 
-- **Tid:** 2:45-3:16, ca. 30 sekunder
+- **Tid:** 1:32-2:03, ca. 30 sekunder
 - **Eleverne ser:** Bussen holder stille. Til **venstre** står de høje lagdelte klippetårne Murray Buttes. Foran dem, ca. 12 meter fra bussen, arbejder roveren Curiosity. Den har lige sat armen ned på en sten. Kort efter bussen er kommet, drejer den kamerahovedet og kigger på bussen. Efter ca. 10 sekunder folder den armen sammen, drejer på stedet og kører langsomt videre til en ny sten. Skærmen viser: "Curiosity og klippetårnene til venstre".
 
 > Se til venstre. De høje klipper hedder Murray Buttes. Kan I se striberne? Hvert lag er sand og mudder fra en sø for milliarder af år siden. Og dér er roveren Curiosity. Den er en robot-geolog. Den kører hen til en sten, skyder på den med en laser og borer små prøver ud, som den undersøger i sit eget lille laboratorium.
 
 ## 4. Kørsel mod Krateret
 
-- **Tid:** 3:17-4:25, ca. 67 sekunder
+- **Tid:** 2:04-3:12, ca. 67 sekunder
 - **Eleverne ser:** Bussen kører videre med et stort sving til højre og et mindre til venstre. Flere sten og klipper langs vejen.
 
 > Nu kører vi videre. Kig efter sten langs vejen. Nogle af dem er blevet slynget herhen, da en meteor ramte Mars.
@@ -94,14 +76,14 @@ Teksterne herunder er **udkast**. Ret dem frit.
 
 ## 5. Stop: Krateret
 
-- **Tid:** 4:27-4:50, ca. 22 sekunder
+- **Tid:** 3:14-3:37, ca. 22 sekunder
 - **Eleverne ser:** Bussen holder på kanten af et stort krater til **højre**, ca. 110 meter bredt og 16 meter dybt. Skærmen viser: "Kig ned i krateret til højre".
 
 > Kig ned i krateret til højre. Det er over hundrede meter bredt, lige så langt som en fodboldbane. Og det er seksten meter dybt, lige så højt som et hus med fem etager. Det hele blev lavet på et øjeblik, da en meteor ramte.
 
 ## 6. Kørsel mod Sandklitterne
 
-- **Tid:** 4:51-6:01, ca. 70 sekunder
+- **Tid:** 3:38-4:48, ca. 70 sekunder
 - **Eleverne ser:** Bussen svinger til højre og siden til venstre. Landskabet bliver mere åbent, og mørke sandklitter begynder at vise sig.
 
 > Vi kører videre. Mærk, hvor stille og roligt bussen kører.
@@ -114,14 +96,14 @@ Teksterne herunder er **udkast**. Ret dem frit.
 
 ## 7. Stop: Sandklitterne
 
-- **Tid:** 6:04-6:26, ca. 22 sekunder
+- **Tid:** 4:51-5:13, ca. 22 sekunder
 - **Eleverne ser:** Mørke sandklitter til **venstre**. Skærmen viser: "Mørke sandklitter til venstre".
 
 > Se til venstre. Det er sandklitter. Sandet er mørkt, fordi det er lavet af knust vulkansk sten. Vinden skubber hele tiden sandkornene lidt videre, så klitterne flytter sig langsomt hen over landskabet, år efter år.
 
 ## 8. Kørsel mod Byggepladsen
 
-- **Tid:** 6:28-7:45, ca. 77 sekunder
+- **Tid:** 5:15-6:32, ca. 77 sekunder
 - **Eleverne ser:** Et sving til venstre og et til højre. Derefter en lang lige strækning (ca. 30 sekunder), hvor byggepladsen kommer til syne forude: en tom, opmålt grund med pæle, flag og afmærkning og bunker af blandede materialer som plader, bjælker, rør, kasser og sække. Der står ingen bygninger. Dem skal eleverne selv finde på.
 
 > Nu er vi på den sidste strækning. Om lidt kommer vi til byggepladsen, hvor jeres base skal bygges.
@@ -132,8 +114,8 @@ Teksterne herunder er **udkast**. Ret dem frit.
 
 ## 9. Ankomst til Byggepladsen
 
-- **Tid:** 7:47-8:10, ca. 22 sekunder
-- **Eleverne ser:** Bussen holder ved byggepladsen, lige **forude**. Skærmen viser: "Her skal jeres base bygges". Ved 8:10 står der "Turen er slut".
+- **Tid:** 6:34-6:57, ca. 22 sekunder
+- **Eleverne ser:** Bussen holder ved byggepladsen, lige **forude**. Skærmen viser: "Her skal jeres base bygges". Ved 6:57 står der "Turen er slut".
 
 > Velkommen til byggepladsen. Bussen er fremme, og turen er slut. Om lidt tager I hjelmen af. Så begynder jeres første opgave: at finde på jeres egen base. Tak, fordi I kørte med.
 
@@ -142,5 +124,5 @@ Teksterne herunder er **udkast**. Ret dem frit.
 ## Tekniske ønsker til lydsporet
 
 - **Format:** mp3, stereo, ca. 160-192 kbit/s.
-- **Start:** Lydsporet starter præcis ved turens start (0:00) uden stilhed foran.
+- **Start:** Lydsporet starter præcis, når bussen toner frem ved landingspladsen (0:00), uden stilhed foran.
 - **Lydstyrke:** Musikken ligger lavt under talen, så den kan høres gennem brillens små højttalere.
