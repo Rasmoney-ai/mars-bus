@@ -157,7 +157,7 @@ export class Timeline {
       if (comfort) {
         st.subtitle = `Ankomst om ${formatTime(st.eta)}`;
       } else if (t - phase.t0 < 4 && phase.from === 0) {
-        st.subtitle = 'Vi kører mod Marsbasen';
+        st.subtitle = `Vi kører mod ${stops[stops.length - 1].name}`;
       } else {
         st.subtitle = `${roundDistance(st.distance)} m`;
       }

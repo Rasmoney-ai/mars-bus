@@ -57,6 +57,16 @@ const VIEWS = {
   'viewer-behind': { rig: true, from: [0, 1.18, 0], to: [0, 1.15, 2], fov: 100 },
   'viewer-up': { rig: true, from: [0, 1.18, 0], to: [0.2, 2.6, -0.9], fov: 90 },
   'ring-overview': { rig: true, from: [0.5, 2.3, 3.0], to: [0, 0.4, 0.2], fov: 105 },
+  // Views out of the bus at the end destination (the bus front is about
+  // 15 m from the site's front edge).
+  'out-front': { from: [0, 1.6, -2.6], to: [0, 0.5, -30], fov: 80 },
+  'out-front-seat1': { from: [-0.75, 1.18, -2.18], to: [-3, 0.2, -30], fov: 85 },
+  'out-left': { from: [-0.75, 1.2, -1.3], to: [-20, 0, -15], fov: 85 },
+  'out-right': { from: [0.75, 1.2, -1.3], to: [20, 0, -15], fov: 85 },
+  'site-overview': { from: [0, 30, 15], to: [0, -1, -28], fov: 70 },
+  'site-close-left': { from: [-7, 3.5, -12], to: [-18, 0.5, -24], fov: 60 },
+  'site-close-right': { from: [12, 3.5, -10], to: [20, 0.6, -22], fov: 60 },
+  'site-side': { from: [45, 14, -10], to: [0, 0, -30], fov: 70 },
 };
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
@@ -72,7 +82,7 @@ const server = createServer(async (req, res) => {
   }
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const url = `http://127.0.0.1:${server.address().port}/?seat=10&speak=0&suit=${suit}`;
+const url = `http://127.0.0.1:${server.address().port}/?seat=10&speak=0&suit=${suit}${opt.site ? `&site=${opt.site}` : ''}`;
 
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
@@ -172,8 +182,8 @@ for (const name of wanted) {
   await page.screenshot({ path: join(OUT, `${name}.png`) });
 }
 // Draw calls and triangles of the landing craft (the 'arrival' group).
-const arrivalStats = await page.evaluate(() => {
-  const g = window.marsbus.scene.getObjectByName('arrival');
+const arrivalStats = await page.evaluate((groupName) => {
+  const g = window.marsbus.scene.getObjectByName(groupName);
   if (!g) return null;
   let draws = 0, tris = 0, drawsVisible = 0;
   const parts = [];
@@ -189,7 +199,7 @@ const arrivalStats = await page.evaluate(() => {
     parts.push(`${o.name || o.type}:${Math.round(n)}${vis ? '' : ' (hidden)'}`);
   });
   return { draws, drawsVisible, triangles: Math.round(tris), parts };
-});
+}, opt.group || 'arrival');
 console.log(JSON.stringify({ suit, rideTime: t, stats, arrival: arrivalStats, pictures: OUT, errors }, null, 2));
 await browser.close();
 server.close();

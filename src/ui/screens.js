@@ -283,7 +283,7 @@ export class CabinScreens {
           ctx.fillText(eta ? `om ${eta}` : '', 272, 242);
         } else {
           ctx.fillStyle = '#ffffff';
-          fitText(ctx, 'Marsbasen', 272, 162, 228, 28);
+          fitText(ctx, this.timeline.stops[this.timeline.stops.length - 1].name, 272, 162, 228, 28);
         }
       });
     }

@@ -55,6 +55,23 @@ export const SUIT = {
   torsoYaw: 0.5,
 };
 
+// --- The end of the ride ---------------------------------------------------
+// 'materials': an empty building site with piles of materials, where the
+// pupils' own base is to be built (src/buildingSite.js).
+// 'base': the earlier version with the base modules (src/marsBaseSite.js).
+// ?site=base or ?site=materials in the address overrides it.
+export const SITE = {
+  style: 'materials',
+  names: {
+    materials: { name: 'Byggepladsen', text: 'Her skal jeres base bygges' },
+    base: { name: 'Marsbasen', text: 'Velkommen til Marsbasen!' },
+  },
+};
+export function siteStyle() {
+  const wanted = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('site');
+  return SITE.names[wanted] ? wanted : SITE.style;
+}
+
 // --- Bus -------------------------------------------------------------------
 export const BUS = {
   // Seat backs lowered to this share of the model's height, so pupils can
