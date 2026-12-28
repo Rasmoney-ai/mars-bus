@@ -26,8 +26,8 @@ const TEXT = { w: 1.0, h: 1.25 };
 const BUTTON = { w: 0.72, h: 0.22, y: -0.39 };
 // The bus on top of the planet: metres on the start screen per bus metre, and
 // how it is turned (radians): towards you, along the rim, and its heading.
-const PLANET = { r: 0.75, x: 0.86, y: -0.27, z: -0.35 };
-const BUS = { scale: 0.08, lean: 0.3, along: 0.1, heading: -Math.PI / 2 - 0.42 };
+const PLANET = { r: 0.62, x: 0.74, y: -0.04, z: -0.35 };
+const BUS = { scale: 0.03, lean: 0.3, along: -0.35, heading: -Math.PI / 2 - 0.42 };
 const AIM_MARGIN = 0.06;   // a little air around the button makes it easier to hit
 const SUN = new THREE.Vector3(-0.72, 0.42, 0.56).normalize();
 
@@ -202,7 +202,7 @@ export class Splash {
         ctx.fillStyle = color;
         ctx.fillText(text, size * 0.02 * PX, h / 2 - y * PX);
       };
-      line('mars-bussen', 0.40, 0.075, C.mars, titleFont(75));
+      line('mars-bussen', 0.43, 0.14, C.mars, titleFont(140));
       line('Klar til', 0.165, 0.2, C.ink, titleFont(200));
       line('Mars?', -0.045, 0.2, C.ink, titleFont(200));
       if (!showButton) line('Gør turen klar …', -0.39, 0.055, C.sun, textFont(55));
