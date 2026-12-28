@@ -1,4 +1,4 @@
-# Mars-bussen
+# Velkommen til Mars (Mars-bussen)
 
 VR-tur til Meta Quest 3: Eleverne kører i en selvkørende bus fra landingspladsen ud til Marsbasen. Hører til forløbet "Marsbase: 50 år på den røde planet" (4.-6. klasse).
 

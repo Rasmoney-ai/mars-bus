@@ -1,4 +1,6 @@
-# Mars-bussen
+# Velkommen til Mars (Mars-bussen)
+
+Oplevelsen hedder "Velkommen til Mars" for eleverne: landing og bustur i ét. "Mars-bussen" er selve bussen og repoets navn.
 
 Fælles VR-oplevelse til Meta Quest 3: Eleverne sidder på stole i rækker i klasselokalet og kører sammen i en selvkørende bus gennem et Mars-landskab, mens en guide fortæller. Hver elev ser de andre som astronauthjelme og handsker på deres pladser i bussen.
 

@@ -26,11 +26,11 @@ Begge ligger i `fonts/` (fri licens, OFL).
 
 ## Former
 
-- Navnet står med små bogstaver i mars-rød øverst til venstre: mars-bussen, mars-modeller, mars-lab.
+- Navnet står med små bogstaver i mars-rød øverst til venstre: velkommen til mars, mars-modeller, mars-lab.
 - Knapper har 8 px runde hjørner, kort 12 px. Ingen skygger eller tynde rammer om kort.
 - Valgt kort: farven fylder hele kortet, og teksten bliver mørk.
 - Planeten: lys oppe fra venstre, mørke kratere, svagt blågrønt skær og få stjerner.
-- Teksten er kort og taler til eleven: "Klar til Mars?"
+- Teksten er kort og taler til eleven: "Vælg din plads"
 
 ## I bussen
 

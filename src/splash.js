@@ -21,12 +21,12 @@ const COLORS = {
   background: '#0b0304', skyTop: '#040103', skyMiddle: '#1b0706',
 };
 const PX = 1000;           // canvas pixels per metre
-const LEFT = -0.98;        // left edge of the text (m)
-const TEXT = { w: 1.0, h: 1.25 };
+const LEFT = -1.10;        // left edge of the text (m)
+const TEXT = { w: 1.3, h: 1.25 };
 const BUTTON = { w: 0.72, h: 0.22, y: -0.39 };
 // The bus on top of the planet: metres on the start screen per bus metre, and
 // how it is turned (radians): towards you, along the rim, and its heading.
-const PLANET = { r: 0.62, x: 0.74, y: -0.04, z: -0.35 };
+const PLANET = { r: 0.62, x: 0.82, y: -0.04, z: -0.35 };
 const BUS = { scale: 0.03, lean: 0.3, along: -0.35, heading: -Math.PI / 2 - 0.42 };
 const AIM_MARGIN = 0.06;   // a little air around the button makes it easier to hit
 const SUN = new THREE.Vector3(-0.72, 0.42, 0.56).normalize();
@@ -202,9 +202,8 @@ export class Splash {
         ctx.fillStyle = color;
         ctx.fillText(text, size * 0.02 * PX, h / 2 - y * PX);
       };
-      line('mars-bussen', 0.43, 0.14, C.mars, titleFont(140));
-      line('Klar til', 0.165, 0.2, C.ink, titleFont(200));
-      line('Mars?', -0.045, 0.2, C.ink, titleFont(200));
+      line('Velkommen', 0.21, 0.2, C.ink, titleFont(185));
+      line('til Mars', 0.0, 0.2, C.ink, titleFont(185));
       if (!showButton) line('Gør turen klar …', -0.39, 0.055, C.sun, textFont(55));
     });
     this.button.mesh.visible = showButton;
