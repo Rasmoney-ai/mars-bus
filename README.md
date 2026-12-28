@@ -26,7 +26,7 @@ Den lille skærm foran din plads har knapperne **Pause / Fortsæt**, **Forfra / 
 
 Turen begynder med en indflyvning til Mars (ca. 1 minut): Eleverne sidder i et landingsfartøj, ser Mars vokse i vinduet, går ind i atmosfæren og lander ved siden af bussen, mens en velkomst til træningsprogrammet spilles (`audio/intro/`). Tiderne står i `src/config.js` under `ARRIVAL`.
 
-Turen varer ca. 7 minutter, med tre stop (Murray Buttes med roveren Curiosity, et krater og sandklitter) og ankomst til basen. En guide fortæller undervejs med en kvindestemme lavet med ElevenLabs. Lydfilerne ligger i `audio/speak/`, og en udgave med Rasmus' stemme ligger i `audio/speak-rasmus/`. Se manuskriptet i `docs/speak/manuskript.md`.
+Turen varer ca. 7 minutter, med tre stop (Murray Buttes med roveren Curiosity, et krater og sandklitter) og ankomst til byggepladsen. Rasmus fortæller undervejs med musik under. Det hele er ét lydspor i `audio/ride/`. To tidligere udgaver uden musik er gemt: ElevenLabs-stemmen i `audio/speak/` og Rasmus' stemme i `audio/speak-rasmus/`. Se manuskriptet i `docs/speak/manuskript.md`.
 
 ## På en almindelig computer
 
@@ -77,8 +77,8 @@ Den fælles tur er afprøvet med simulerede briller (se `tests/shared-ride/READM
 - `?seat=3`: vælg plads 3
 - `&comfort=1`: komforttilstand til
 - `&sim=0`: ingen simulerede passagerer
-- `&speak=0`: intet speak
-- `&voice=rasmus`: guiden taler med Rasmus' stemme (`audio/speak-rasmus/`) i stedet for stemmen fra ElevenLabs (`audio/speak/`)
+- `&speak=0`: intet speak og ingen musik
+- `&voice=ai` eller `&voice=rasmus`: de tidligere udgaver uden musik, med højttalerlyd (`audio/speak/` og `audio/speak-rasmus/`)
 - `&debug`: viser billeder pr. sekund på skærmen foran dig
 
 Eksempel: `https://rasmoney-ai.github.io/mars-bus/?seat=5&comfort=1`
@@ -120,7 +120,8 @@ Eksempel: `https://rasmoney-ai.github.io/mars-bus/?seat=5&comfort=1`
 | `src/hands.js` | dine egne hænder som handsker |
 | `src/audio.js` | pladsholderlyd lavet med Web Audio |
 | `src/narration.js` | afspiller speaket i takt med turen |
-| `audio/speak/` | lydfilerne med speak (mp3) |
+| `audio/ride/` | busturens lydspor med speak og musik (mp3) |
+| `audio/speak/`, `audio/speak-rasmus/` | de tidligere udgaver af speaket (mp3) |
 | `src/ui/` | skærme i bussen, knapperne foran sædet, startside og skærmvisning |
 | `src/xr.js`, `src/desktop.js` | VR-session og mus/taster |
 | `src/network.js` | fælles tur: forbindelsen til relæet, det fælles ur og de andre passagerers bevægelser |

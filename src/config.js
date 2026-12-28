@@ -131,21 +131,24 @@ export const TIMELINE = {
 // One sound file per part of the ride, named in src/route.js. Missing files
 // are simply skipped, so the ride also works without them.
 export const NARRATION = {
-  // Two recordings of the same script, same file names in both folders.
-  // The ElevenLabs voice (female guide) is used; Rasmus' own recording is
-  // kept and can be chosen with ?voice=rasmus in the address (or by changing
-  // defaultVoice). Only the chosen voice is downloaded.
+  // 'mix' is used: Rasmus' speak and music for the whole bus ride as one
+  // finished track (see audio/ride/README.md), played as it is, without the
+  // bus loudspeaker sound. The two earlier recordings, one file per part of
+  // the ride, are kept and can be chosen with ?voice=ai (ElevenLabs) or
+  // ?voice=rasmus in the address (or by changing defaultVoice). Only the
+  // chosen one is downloaded.
   voices: {
+    mix: { folder: 'audio/ride/', name: 'Rasmus med musik', track: 'speak-og-musik' },
     ai: { folder: 'audio/speak/', name: 'ElevenLabs' },
     rasmus: { folder: 'audio/speak-rasmus/', name: 'Rasmus' },
   },
-  defaultVoice: 'ai',
+  defaultVoice: 'mix',
   // Seconds from the start of a part until its speak begins, so it does not
   // talk over the signal at departure and the chime at each stop.
   delay: { start: 0.5, drive: 1.5, stop: 2.5 },
   volume: 0.45,
-  // The guide sounds like a small loudspeaker in the ceiling of the bus,
-  // above and a little ahead of your seat.
+  // The earlier recordings sound like a small loudspeaker in the ceiling of
+  // the bus, above and a little ahead of your seat.
   speaker: {
     height: 2.05,           // above the bus floor (m)
     ahead: 0.45,            // in front of your head (m)
@@ -157,6 +160,9 @@ export const NARRATION = {
   },
   // Re-align the speak with the ride time if it drifts more than this (s).
   resyncSeconds: 0.3,
+  // The same for one long track. Starting it can lag a little, and a jump in
+  // the music is easier to hear than a small delay.
+  trackResyncSeconds: 0.5,
 };
 
 // --- Shared ride (several headsets in the same bus) ------------------------

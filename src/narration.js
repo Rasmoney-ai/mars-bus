@@ -1,5 +1,7 @@
-// Narration (speak) for the solo ride: one sound file per part of the ride
-// (the welcome, each drive and each stop), named in src/route.js.
+// Narration (speak) for the ride. Either one finished track with speak and
+// music for the whole bus ride (a voice with `track` in config.js), or one
+// sound file per part of the ride (the welcome, each drive and each stop),
+// named in src/route.js. The arrival always has its own recording.
 //
 // The speak follows the ride time t, like everything else: at any t the
 // file for that part plays from the matching position, so pause, seek and
@@ -15,19 +17,34 @@ export class Narration {
   constructor(timeline, sound) {
     this.sound = sound;
     this.enabled = true;
-    // One entry per part of the ride that has a file.
-    this.parts = [];
+    this.timeline = timeline;
+    this.playing = null; // { part, source, ctxStart, offset } or { part, stream: true }
+    this.out = null;
+    this.voice = NARRATION.defaultVoice;
+    this.generation = 0; // bumped when the voice changes, so late loads are dropped
+    this.parts = this._buildParts();
+  }
+
+  // One entry per part of the ride that has a file.
+  _buildParts() {
+    const timeline = this.timeline;
+    const { track } = NARRATION.voices[this.voice];
+    const parts = [];
     for (const p of timeline.phases) {
       if (p.type === 'arrival') {
         // Its own recording, whatever the guide voice.
         const a = ARRIVAL.speak;
-        if (a) this.parts.push({ name: a.name, folder: a.folder, clean: !!a.clean, start: p.t0 + (a.delay ?? 0), data: null, buffer: null, decoding: false, missing: false });
+        if (a) parts.push({ name: a.name, folder: a.folder, clean: !!a.clean, start: p.t0 + (a.delay ?? 0), data: null, buffer: null, decoding: false, missing: false });
+        // One track for the rest of the ride: too long to keep decoded in
+        // memory (about 150 MB), so it is streamed by an audio element.
+        if (track) parts.push({ name: track, start: p.t1, stream: true, element: null, node: null, data: null, buffer: null, decoding: false, missing: false });
         continue;
       }
+      if (track) continue;
       const stop = p.type === 'drive' ? timeline.stops[p.to] : timeline.stops[p.stop];
       const name = p.type === 'drive' ? stop.speakOnWay : p.type === 'end' ? null : stop.speak;
       if (!name) continue;
-      this.parts.push({
+      parts.push({
         name,
         start: p.t0 + (NARRATION.delay[p.type] ?? 0),
         data: null,      // the fetched file (compressed)
@@ -36,10 +53,7 @@ export class Narration {
         missing: false,
       });
     }
-    this.playing = null; // { part, source, ctxStart, offset }
-    this.out = null;
-    this.voice = NARRATION.defaultVoice;
-    this.generation = 0; // bumped when the voice changes, so late loads are dropped
+    return parts;
   }
 
   // Switch between the recordings (keys of NARRATION.voices) and load it.
@@ -48,6 +62,8 @@ export class Narration {
     if (key === this.voice && this.generation > 0) return;
     this.voice = key;
     this._stop();
+    for (const part of this.parts) this._releaseStream(part);
+    this.parts = this._buildParts();
     this.load();
   }
 
@@ -58,8 +74,12 @@ export class Narration {
     for (const part of this.parts) {
       Object.assign(part, { data: null, buffer: null, decoding: false, missing: false, gen });
       fetch(`${part.folder || folder}${part.name}.mp3`)
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
-        .then((data) => { if (part.gen === gen) part.data = data; })
+        .then((r) => (r.ok ? (part.stream ? r.blob() : r.arrayBuffer()) : Promise.reject(new Error(r.status))))
+        .then((data) => {
+          if (part.gen !== gen || gen !== this.generation) return;
+          if (part.stream) this._openStream(part, data);
+          else part.data = data;
+        })
         .catch(() => { if (part.gen === gen) part.missing = true; });
     }
   }
@@ -91,6 +111,10 @@ export class Narration {
     for (let i = index; i >= 0 && i >= index - 1; i--) {
       const part = this.parts[i];
       if (part.missing) continue;
+      if (part.stream) {
+        if (part.element && t - part.start < (part.element.duration || Infinity)) want = part;
+        break;
+      }
       if (!part.buffer) {
         // Not decoded yet: wait for it rather than falling back to an older part.
         if (i === index) break;
@@ -105,6 +129,10 @@ export class Narration {
       return;
     }
     const offset = t - want.start;
+    if (want.stream) {
+      this._playStream(want, offset);
+      return;
+    }
     const p = this.playing;
     if (p && p.part === want) {
       const heard = p.offset + (ctx.currentTime - p.ctxStart);
@@ -116,6 +144,44 @@ export class Narration {
     source.connect(want.clean ? this.clean : this.out);
     source.start(0, offset);
     this.playing = { part: want, source, ctxStart: ctx.currentTime, offset };
+  }
+
+  // The whole file is fetched first, so jumping in it needs no network.
+  _openStream(part, blob) {
+    const el = new Audio();
+    el.preload = 'auto';
+    el.src = URL.createObjectURL(blob);
+    el.addEventListener('error', () => { part.missing = true; });
+    part.element = el;
+  }
+
+  _releaseStream(part) {
+    if (!part.element) return;
+    part.element.pause();
+    if (part.node) part.node.disconnect();
+    URL.revokeObjectURL(part.element.src);
+    part.element = null;
+    part.node = null;
+  }
+
+  // Keep the streamed track playing at the ride time.
+  _playStream(part, offset) {
+    const el = part.element;
+    if (!part.node) {
+      part.node = this.sound.ctx.createMediaElementSource(el);
+      part.node.connect(this.clean);
+    }
+    const p = this.playing;
+    const now = performance.now();
+    if (p && p.part === part) {
+      // Starting or jumping takes a moment; let it settle before correcting.
+      if (el.seeking || now < p.checkAt) return;
+      if (!el.paused && Math.abs(el.currentTime - offset) < NARRATION.trackResyncSeconds) return;
+    } else this._stop();
+    this.playing = { part, stream: true, checkAt: now + 500 };
+    el.currentTime = offset;
+    // Refused or interrupted: tried again after the pause above.
+    if (el.paused) el.play().catch(() => {});
   }
 
   // Decode the current and next part; free the decoded audio of the others
@@ -202,6 +268,11 @@ export class Narration {
 
   _stop() {
     if (!this.playing) return;
+    if (this.playing.stream) {
+      this.playing.part.element.pause();
+      this.playing = null;
+      return;
+    }
     try { this.playing.source.stop(); } catch { /* already stopped */ }
     this.playing.source.disconnect();
     this.playing = null;
