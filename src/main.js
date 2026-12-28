@@ -294,6 +294,7 @@ const interaction = new PanelInteraction(renderer, rig, panel, hands);
 // The start screen in VR (solo ride): stars, Mars and a Start button. While
 // it is shown, everything else but your hands is hidden.
 const splash = new Splash({
+  bus,
   textures: { map: arrival.planet.uniforms.map.value, detail: arrival.planet.uniforms.detail.value },
   controllers: interaction.controllers, rays: interaction.rays, camera,
   onStart() { sound.unlock(); },

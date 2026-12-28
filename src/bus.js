@@ -176,6 +176,37 @@ export class Bus {
   }
 }
 
+// A small copy of the bus on a small round planet, for the start screen. It
+// shares the bus's shapes and materials; only the wheels are its own, so they
+// can turn and follow the curve of the ground. Origin: the ground under the
+// middle of the bus, facing -z. radius: the planet's, in bus metres.
+export function buildMiniBus(bus, radius) {
+  const group = new THREE.Group();
+  group.name = 'mini-bus';
+  // The body rides a little low, so the wheels only reach half as far down
+  // at the ends as the ground curves away.
+  const drop = (z) => radius - Math.sqrt(radius * radius - z * z);
+  const low = drop(Math.max(...bus.wheelPositions.map((p) => Math.abs(p.z)))) / 2;
+  const body = bus.model.getObjectByName('body').clone();
+  body.position.y = floorY() - low;
+  const wheels = new THREE.InstancedMesh(bus.wheels.geometry, bus.wheels.material, bus.wheelPositions.length);
+  wheels.frustumCulled = false;
+  group.add(body, wheels);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3();
+  const one = new THREE.Vector3(1, 1, 1), axis = new THREE.Vector3(1, 0, 0);
+  // distance driven, in bus metres
+  const drive = (distance) => {
+    q.setFromAxisAngle(axis, -distance / bus.wheelRadius);
+    bus.wheelPositions.forEach((w, i) => {
+      p.set(w.x, w.y + floorY() - drop(w.z), w.z);
+      wheels.setMatrixAt(i, m.compose(p, q, one));
+    });
+    wheels.instanceMatrix.needsUpdate = true;
+  };
+  drive(0);
+  return { group, drive };
+}
+
 // Only the ten seats (same places and look as in the bus), for the lander
 // cabin of the arrival. Bus-local coordinates, like Bus.group.
 export function buildSeats() {

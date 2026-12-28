@@ -1,6 +1,6 @@
 // The start screen in VR, in the same style as the one in Mars-Lab: a still
-// sky of stars all the way round, and Mars with a title and a Start button
-// that calmly follow your gaze. It waits until Start is pressed, so the
+// sky of stars all the way round, and Mars with the bus driving on it, a title
+// and a Start button that calmly follow your gaze. It waits until Start is pressed, so the
 // teacher can open the ride on every headset before the pupils put them on.
 // Then everything fades to black, and the ride begins.
 //
@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { SPLASH } from './config.js';
 import { buildPlanet } from './arrival/planet.js';
 import { buildStars } from './arrival/outside.js';
+import { buildMiniBus } from './bus.js';
 import { CanvasScreen, roundRect } from './ui/screens.js';
 import { smooth } from './timeline.js';
 import { C, titleFont, textFont } from './style.js';
@@ -23,6 +24,10 @@ const PX = 1000;           // canvas pixels per metre
 const LEFT = -0.98;        // left edge of the text (m)
 const TEXT = { w: 1.0, h: 1.25 };
 const BUTTON = { w: 0.72, h: 0.22, y: -0.39 };
+// The bus on top of the planet: metres on the start screen per bus metre, and
+// how it is turned (radians): towards you, along the rim, and its heading.
+const PLANET = { r: 0.75, x: 0.86, y: -0.27, z: -0.35 };
+const BUS = { scale: 0.08, lean: 0.3, along: 0.1, heading: -Math.PI / 2 - 0.42 };
 const AIM_MARGIN = 0.06;   // a little air around the button makes it easier to hit
 const SUN = new THREE.Vector3(-0.72, 0.42, 0.56).normalize();
 
@@ -31,7 +36,7 @@ export class Splash {
   // only once). onStart(): the button was pressed;
   // onBlack({ yaw, x, z }): the picture is black and the ride may begin
   // (where the user sat and which way they faced, in tracking space).
-  constructor({ textures, controllers, rays, camera, onStart, onBlack }) {
+  constructor({ bus, textures, controllers, rays, camera, onStart, onBlack }) {
     Object.assign(this, { controllers, rays, camera, onStart, onBlack });
     this.state = 'off';      // off | waiting | leaving | arriving
     this.background = new THREE.Color(COLORS.background);
@@ -48,12 +53,23 @@ export class Splash {
     this.content = new THREE.Group();
     this.group.add(this.content);
     this.planet = buildPlanet(textures);
-    this.tilt = new THREE.Group();
-    this.tilt.rotation.set(0.2, 0, -0.35);
-    this.tilt.position.set(0.62, 0, -0.35);
-    this.tilt.scale.setScalar(0.62);
-    this.tilt.add(this.planet.group);
-    this.content.add(this.tilt);
+    // Everything here is turned like the bus: it stands still on the top, and
+    // the planet rolls backwards under its wheels.
+    this.globe = new THREE.Group();
+    this.globe.position.set(PLANET.x, PLANET.y, PLANET.z);
+    this.globe.rotation.set(BUS.lean, 0, BUS.along);
+    this.content.add(this.globe);
+    const heading = new THREE.Group();
+    heading.rotation.y = BUS.heading;
+    this.globe.add(heading);
+    this.roll = new THREE.Group();
+    this.roll.scale.setScalar(PLANET.r);
+    this.planet.group.rotation.set(0, 0.6, 1.35);
+    this.roll.add(this.planet.group);
+    this.bus = buildMiniBus(bus, PLANET.r / BUS.scale);
+    this.bus.group.position.y = PLANET.r;
+    this.bus.group.scale.setScalar(BUS.scale);
+    heading.add(this.roll, this.bus.group);
 
     this.text = new CanvasScreen(TEXT.w, TEXT.h, TEXT.w * PX, TEXT.h * PX, { transparent: true });
     this.text.mesh.position.set(LEFT + TEXT.w / 2, 0, 0);
@@ -124,7 +140,9 @@ export class Splash {
     const showButton = this.state === 'leaving'
       || (shown > SPLASH.atLeastSeconds && ready) || shown > SPLASH.atMostSeconds;
     this._follow(dt, shown);
-    this.planet.group.rotation.y = 0.6 + shown * SPLASH.spinPerSecond;
+    const turned = shown * SPLASH.spinPerSecond;
+    this.roll.rotation.x = turned;
+    this.bus.drive((turned * PLANET.r) / BUS.scale);
     this.group.updateWorldMatrix(true, true);
     // The planet's shader wants the Sun's direction in world space.
     this.planet.uniforms.sunDir.value.copy(SUN).transformDirection(this.content.matrixWorld);
