@@ -7,8 +7,8 @@
 
 import * as THREE from 'three';
 import { formatTime } from '../timeline.js';
+import { C, drawBadge, textFont, titleFont } from '../style.js';
 
-const FONT = 'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
 export class CanvasScreen {
   constructor(width, height, pxW, pxH, { transparent = false } = {}) {
@@ -47,81 +47,14 @@ export function roundRect(ctx, x, y, w, h, r) {
 }
 
 // Fits text into maxWidth by shrinking the font if needed.
-export function fitText(ctx, text, x, y, maxWidth, size, weight = 'bold') {
+export function fitText(ctx, text, x, y, maxWidth, size, font = titleFont) {
   let s = size;
-  ctx.font = `${weight} ${s}px ${FONT}`;
+  ctx.font = font(s);
   while (ctx.measureText(text).width > maxWidth && s > 10) {
     s -= 2;
-    ctx.font = `${weight} ${s}px ${FONT}`;
+    ctx.font = font(s);
   }
   ctx.fillText(text, x, y);
-}
-
-// --- Mission badge (placeholder, no real logos) -------------------------------
-
-export function drawBadge(ctx, size) {
-  const c = size / 2;
-  ctx.clearRect(0, 0, size, size);
-  ctx.fillStyle = '#1b2a47';
-  ctx.beginPath(); ctx.arc(c, c, c * 0.98, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#e0772f';
-  ctx.lineWidth = size * 0.025;
-  ctx.beginPath(); ctx.arc(c, c, c * 0.93, 0, Math.PI * 2); ctx.stroke();
-
-  // Inner scene: sky, planet, bus.
-  ctx.save();
-  ctx.beginPath(); ctx.arc(c, c, c * 0.62, 0, Math.PI * 2); ctx.clip();
-  const sky = ctx.createLinearGradient(0, c * 0.4, 0, c * 1.6);
-  sky.addColorStop(0, '#c98f5e'); sky.addColorStop(1, '#f0cf9c');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = '#fff8e6';
-  ctx.beginPath(); ctx.arc(c * 1.3, c * 0.72, c * 0.07, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#a4472a';
-  ctx.beginPath(); ctx.arc(c, c * 2.35, c * 1.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#7f3420';
-  ctx.beginPath(); ctx.arc(c * 0.55, c * 1.42, c * 0.08, 0, Math.PI * 2); ctx.fill();
-  // Bus silhouette.
-  const bw = c * 0.62, bh = c * 0.2, bx = c - bw / 2, by = c * 0.98;
-  ctx.fillStyle = '#ffffff';
-  roundRect(ctx, bx, by, bw, bh, bh * 0.45); ctx.fill();
-  ctx.fillStyle = '#2d3e5e';
-  for (let i = 0; i < 4; i++) {
-    roundRect(ctx, bx + bw * 0.12 + i * bw * 0.19, by + bh * 0.2, bw * 0.13, bh * 0.36, bh * 0.1); ctx.fill();
-  }
-  ctx.fillStyle = '#caa24a';
-  ctx.fillRect(bx + bw * 0.05, by + bh * 0.95, bw * 0.9, bh * 0.18);
-  ctx.fillStyle = '#2b2b2b';
-  for (let i = 0; i < 5; i++) {
-    ctx.beginPath(); ctx.arc(bx + bw * 0.14 + i * bw * 0.18, by + bh * 1.2, bh * 0.2, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-
-  // Text around the ring.
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `bold ${Math.round(size * 0.085)}px ${FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  curvedText(ctx, 'MARS-BUSSEN', c, c, c * 0.78, -Math.PI / 2, true);
-  ctx.font = `bold ${Math.round(size * 0.07)}px ${FONT}`;
-  curvedText(ctx, 'MARSBASE · 50 ÅR', c, c, c * 0.78, Math.PI / 2, false);
-}
-
-function curvedText(ctx, text, cx, cy, r, center, top) {
-  const chars = [...text];
-  const widths = chars.map((ch) => ctx.measureText(ch).width * 1.08);
-  const total = widths.reduce((a, b) => a + b, 0);
-  let angle = center + (top ? -1 : 1) * (total / r) / 2;
-  for (let i = 0; i < chars.length; i++) {
-    const w = widths[i];
-    angle += (top ? 1 : -1) * (w / r) / 2;
-    ctx.save();
-    ctx.translate(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
-    ctx.rotate(angle + (top ? Math.PI / 2 : -Math.PI / 2));
-    ctx.fillText(chars[i], 0, 0);
-    ctx.restore();
-    angle += (top ? 1 : -1) * (w / r) / 2;
-  }
 }
 
 // --- Cabin screens -----------------------------------------------------------
@@ -140,7 +73,7 @@ export class CabinScreens {
     bus.group.add(this.dash.mesh);
 
     const badge = new CanvasScreen(1, 1, 256, 256, { transparent: true });
-    badge.redraw('badge', (ctx, w) => drawBadge(ctx, w));
+    badge.redraw('badge', (ctx, w) => drawBadge(ctx, w / 2, w / 2, w / 2));
     badge.material.alphaTest = 0.5;
     badge.material.transparent = false;
     for (const b of placements.badges) {
@@ -168,15 +101,15 @@ export class CabinScreens {
     const bg = document.createElement('canvas');
     bg.width = bg.height = size;
     const ctx = bg.getContext('2d');
-    ctx.fillStyle = '#0f1a24';
+    ctx.fillStyle = C.bg;
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(120,170,200,0.12)';
+    ctx.strokeStyle = 'rgba(201,173,160,0.12)';
     ctx.lineWidth = 1;
     for (let g = 0; g <= size; g += 32) {
       ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, size); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(size, g); ctx.stroke();
     }
-    ctx.strokeStyle = '#e8a765';
+    ctx.strokeStyle = C.mars;
     ctx.lineWidth = 4;
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -189,10 +122,10 @@ export class CabinScreens {
     this.timeline.stops.forEach((stop, i) => {
       const p = path.sample(stop.s);
       const x = ox + p.x * scale, y = oz + p.z * scale;
-      ctx.fillStyle = stop.final ? '#6fe39a' : i === 0 ? '#9aa7b4' : '#ffffff';
+      ctx.fillStyle = stop.final ? C.sun : i === 0 ? C.soft : C.ink;
       ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f1a24';
-      ctx.font = `bold 12px ${FONT}`;
+      ctx.fillStyle = C.bg;
+      ctx.font = titleFont(12);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(i === 0 ? 'L' : stop.final ? 'B' : String(i), x, y + 1);
     });
@@ -202,25 +135,25 @@ export class CabinScreens {
   update(status, view, playing, now) {
     // Info screen above the windshield.
     this.info.redraw(`${status.title}|${status.subtitle}|${status.big}`, (ctx, w, h) => {
-      ctx.fillStyle = '#0d1520';
+      ctx.fillStyle = C.bg;
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#2e4a66';
+      ctx.strokeStyle = C.line;
       ctx.lineWidth = 6;
       ctx.strokeRect(3, 3, w - 6, h - 6);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (status.big) {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = C.ink;
         fitText(ctx, status.title, w * 0.4, h / 2, w * 0.66, 64);
-        ctx.fillStyle = '#ffc36b';
-        ctx.font = `bold 170px ${FONT}`;
+        ctx.fillStyle = C.sun;
+        ctx.font = titleFont(170);
         ctx.fillText(status.big, w * 0.84, h / 2 + 8);
       } else {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = C.ink;
         fitText(ctx, status.title, w / 2, status.subtitle ? h * 0.36 : h / 2, w - 60, 72);
         if (status.subtitle) {
-          ctx.fillStyle = '#ffc36b';
-          fitText(ctx, status.subtitle, w / 2, h * 0.72, w - 60, 50, '600');
+          ctx.fillStyle = C.sun;
+          fitText(ctx, status.subtitle, w / 2, h * 0.72, w - 60, 50, textFont);
         }
       }
     });
@@ -244,45 +177,45 @@ export class CabinScreens {
         ctx.save();
         ctx.translate(mx, my);
         ctx.rotate(-pose.heading);
-        ctx.fillStyle = '#29d3ff';
-        ctx.strokeStyle = '#0f1a24';
+        ctx.fillStyle = C.sky;
+        ctx.strokeStyle = C.bg;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 8); ctx.lineTo(0, 4); ctx.lineTo(-8, 8); ctx.closePath();
         ctx.fill(); ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = '#121c26';
+        ctx.fillStyle = C.bg2;
         ctx.fillRect(256, 0, 256, h);
-        ctx.fillStyle = '#6fe39a';
+        ctx.fillStyle = C.mars;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
-        ctx.font = `bold 34px ${FONT}`;
+        ctx.font = titleFont(34);
         ctx.fillText('AUTOPILOT', 272, 44);
-        const pill = { KØRER: '#3fbf6f', HOLDER: '#e0a030', PAUSE: '#8a96a3', SLUT: '#8a96a3' }[mode];
+        const pill = { KØRER: C.mint, HOLDER: C.sun, PAUSE: C.soft, SLUT: C.soft }[mode];
         ctx.fillStyle = pill;
         roundRect(ctx, 272, 58, 110, 30, 15); ctx.fill();
-        ctx.fillStyle = '#0f1a24';
-        ctx.font = `bold 18px ${FONT}`;
+        ctx.fillStyle = C.bg;
+        ctx.font = titleFont(18);
         ctx.textAlign = 'center';
         ctx.fillText(mode, 327, 80);
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#e6edf3';
-        ctx.font = `bold 22px ${FONT}`;
+        ctx.fillStyle = C.ink;
+        ctx.font = titleFont(22);
         ctx.fillText(`${kmh} km/t`, 396, 81);
         if (status.next) {
-          ctx.fillStyle = '#8fa3b5';
-          ctx.font = `18px ${FONT}`;
+          ctx.fillStyle = C.soft;
+          ctx.font = textFont(18);
           ctx.fillText('Næste stop', 272, 130);
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = C.ink;
           fitText(ctx, status.next.name, 272, 162, 228, 28);
-          ctx.fillStyle = '#ffc36b';
-          ctx.font = `bold 40px ${FONT}`;
+          ctx.fillStyle = C.sun;
+          ctx.font = titleFont(40);
           ctx.fillText(`${dist} m`, 272, 214);
-          ctx.fillStyle = '#8fa3b5';
-          ctx.font = `20px ${FONT}`;
+          ctx.fillStyle = C.soft;
+          ctx.font = textFont(20);
           ctx.fillText(eta ? `om ${eta}` : '', 272, 242);
         } else {
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = C.ink;
           fitText(ctx, this.timeline.stops[this.timeline.stops.length - 1].name, 272, 162, 228, 28);
         }
       });

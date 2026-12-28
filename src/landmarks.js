@@ -4,6 +4,7 @@
 // All low-poly, built in code, with baked lighting (see terrain.js).
 
 import * as THREE from 'three';
+import { C, titleFont } from './style.js';
 import { WORLD } from './config.js';
 import { hash2, valueNoise } from './util/noise.js';
 import { MeshBuilder, compose, bakedMaterial, shadeFactor } from './util/mesh.js';
@@ -231,10 +232,10 @@ function buildStopSigns(terrain) {
     const cx = i * 256 + 128;
     ctx.fillStyle = '#f2efe9';
     ctx.beginPath(); ctx.arc(cx, 128, 120, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#e0772f';
+    ctx.fillStyle = C.mars;
     ctx.beginPath(); ctx.arc(cx, 128, 104, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 150px system-ui, sans-serif';
+    ctx.fillStyle = C.dark;
+    ctx.font = titleFont(150);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(i + 1), cx, 138);
   });

@@ -7,6 +7,7 @@ Her ligger de test, der afprøver den fælles tur på en almindelig computer. Si
 | `net-clients.mjs` | Afprøver sidens egen netværkskode uden browser: ti passagerer, der stiger på samtidig, det fælles ur, hvem der må styre, bløde bevægelser, en fane der åbnes to gange, en der kommer for sent, og en brille der har sovet. |
 | `sim-vr.mjs` | Simulerede Quest 3-briller kører turen sammen i en browser uden skærm. Tjekker, at hver brille tegner de andres hjelm og handsker præcis dér, hvor de andres hoved og hænder er, at en finger på skærmen starter turen for alle, at lærerens side styrer, og at en fuld bus med ti virker. Gemmer billeder i `out/`. |
 | `sim-headset.mjs` | Den simulerede brille: Metas "Immersive Web Emulation Runtime" (`iwer`) sat ind i siden, så siden tror, den kører i en Quest 3 med håndtracking. Hoved og hænder flyttes fra testen. |
+| `splash.mjs` | Afprøver startskærmen i VR med en simuleret brille (soloturen, kræver ikke relæet). |
 | `bots.mjs` | Robotpassagerer, der sætter sig på bestemte pladser og bevæger sig roligt. Kan også køres alene for at fylde bussen, mens man selv kigger rundt i en browser. |
 | `png.mjs` | Læser skærmbilleder, så testen kan se, om passageren faktisk er i billedet. |
 

@@ -46,17 +46,17 @@ const COL = {
   wall: '#ebe8e1',
   wallShade: '#d6d2c9',
   seam: '#a9a69f',
-  kick: '#4b5058',
-  floor: '#353a41',
-  runner: '#4a5059',
+  kick: '#5a4840',
+  floor: '#40332d',
+  runner: '#574740',
   trim: '#aab1b9',
-  frame: '#2c3137',
-  gold: '#d4a64a',
+  frame: '#33241e',
+  gold: '#ff6a3d',
   metal: '#8f969e',
   column: '#c9ccd0',
-  dark: '#24282e',
-  screenOff: '#0b1822',
-  led: '#8fe6ff',
+  dark: '#2a1c17',
+  screenOff: '#1a0f0c',
+  led: '#ffd166',
   lamp: '#fff4dc',
 };
 
@@ -209,7 +209,7 @@ function addSlot(mb, k, m) {
     ring(1.15, C.column, COL.runner);
     for (const s of [-0.3, 0.3]) box(0.06, 0.012, 0.03, s, 0.006, R - 1.2, COL.led, [0, 0, 0], false);
     // floor plate under the seat
-    box(0.5, 0.008, 0.5, 0, 0.004, -0.02, '#2c3036');
+    box(0.5, 0.008, 0.5, 0, 0.004, -0.02, '#33241e');
   }
 
   // --- Console under the window, with the two screens on short arms ------
@@ -229,7 +229,7 @@ function addSlot(mb, k, m) {
         for (let row = 0; row < 2; row++) {
           const x = sx * (0.36 + i * 0.075);
           const lit = (i + row * 2 + (sx > 0 ? 1 : 0) + k) % 3 !== 0;
-          box(0.045, 0.012, 0.04, x, K.top + 0.026, z0 - 0.06 - row * 0.07, lit ? lamps[n++ % lamps.length] : '#3b4048', null, !lit);
+          box(0.045, 0.012, 0.04, x, K.top + 0.026, z0 - 0.06 - row * 0.07, lit ? lamps[n++ % lamps.length] : '#4a3a33', null, !lit);
         }
       }
     }
@@ -250,10 +250,10 @@ function addSlot(mb, k, m) {
     if (k !== 0) {
       const face = (x, y, w, h, col) => box(w, h, 0.004, S.x + x, S.y + y, S.z - 0.001, col, [S.tilt, 0, 0], false);
       face(0, 0, S.w, S.h, COL.screenOff);
-      face(-0.06, 0.045, 0.16, 0.018, '#5fb7e0');
-      face(-0.04, 0.005, 0.2, 0.012, '#2f6b88');
-      face(-0.07, -0.025, 0.14, 0.012, '#2f6b88');
-      face(0.11, -0.045, 0.06, 0.03, '#3fa56a');
+      face(-0.06, 0.045, 0.16, 0.018, '#ff6a3d');
+      face(-0.04, 0.005, 0.2, 0.012, '#4a2c1f');
+      face(-0.07, -0.025, 0.14, 0.012, '#4a2c1f');
+      face(0.11, -0.045, 0.06, 0.03, '#7ee0b5');
     }
   }
 }

@@ -243,6 +243,10 @@ await test('the solo ride (no room) still runs in VR with hand tracking', async 
   const session = await solo.enterVR();
   assert.ok(session.enabledFeatures.includes('hand-tracking'), 'hand tracking is on');
   assert.ok(session.enabledFeatures.includes('local-floor'), 'floor-level space is on');
+  // The solo ride waits at the start screen (tried in splash.mjs).
+  await solo.page.waitForFunction(() => window.marsbus.splash.button.mesh.visible, null, { timeout: 60_000 });
+  await solo.evaluate(() => window.marsbus.splash.start());
+  await solo.page.waitForFunction(() => window.marsbus.clock.playing, null, { timeout: 30_000 });
   await solo.setHand('left', { position: [-0.18, 0.8, -0.3] });
   await solo.setHand('right', { position: [0.2, 1.0, -0.35], pose: 'point' });
   await solo.waitFrames(14);

@@ -296,12 +296,13 @@ const atmoFragment = /* glsl */ `
   }
 `;
 
-export function buildPlanet() {
+// textures: { map, detail } from another planet, to share them.
+export function buildPlanet(textures = null) {
   const group = new THREE.Group();
   group.name = 'mars-planet';
   const uniforms = {
-    map: { value: paintMars() },
-    detail: { value: paintDetail() },
+    map: { value: textures ? textures.map : paintMars() },
+    detail: { value: textures ? textures.detail : paintDetail() },
     sunDir: { value: new THREE.Vector3(-0.7, 0.35, 0.6).normalize() },
     haze: { value: new THREE.Color('#f0b894') },
     glow: { value: new THREE.Color('#d0602c') },

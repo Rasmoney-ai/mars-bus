@@ -71,7 +71,7 @@ const INFO = { y: 2.1, z: -3.02, w: 0.84, h: 0.2 };
 // the front row's personal screens.
 function buildExtras() {
   const F = floorY();
-  const dark = new THREE.MeshBasicMaterial({ color: '#2b2f34' });
+  const dark = new THREE.MeshBasicMaterial({ color: '#33241e' });
   const metal = new THREE.MeshBasicMaterial({ color: '#9ea3a8' });
   const group = new THREE.Group();
   group.name = 'bus-extras';
@@ -89,7 +89,7 @@ function buildExtras() {
 // Stands for the seat screens of the front row (also used in the lander).
 function buildStands() {
   const F = floorY();
-  const dark = new THREE.MeshBasicMaterial({ color: '#2b2f34' });
+  const dark = new THREE.MeshBasicMaterial({ color: '#33241e' });
   const metal = new THREE.MeshBasicMaterial({ color: '#9ea3a8' });
   const group = new THREE.Group();
   group.name = 'screen-stands';
