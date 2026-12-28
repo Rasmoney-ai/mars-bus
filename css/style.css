@@ -82,7 +82,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding-block: 8px 28px;
 }
 .say { display: grid; gap: 18px; justify-items: start; }
-.lead { font-size: clamp(17px, 1.5vw, 19px); color: #e6d3c8; max-width: 44ch; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .go, .ghost { min-height: 54px; padding: 0 26px; border: 0; border-radius: 8px; font-weight: 700; font-size: 18px; }
@@ -153,7 +152,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .room-status[data-state="problem"] { border-color: var(--sun); }
 
 .options { display: grid; gap: 14px; }
-.toggle { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; cursor: pointer; }
+.toggle { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; cursor: pointer; }
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }
 .toggle .switch { width: 50px; height: 28px; border-radius: 14px; background: var(--line); position: relative; }
 .toggle .switch::after {
@@ -171,7 +170,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toggle input:checked + .switch::after { transform: translateX(22px); }
 .toggle input:focus-visible + .switch { outline: 3px solid var(--sun); outline-offset: 3px; }
 .toggle .text { display: grid; max-width: 46ch; }
-.toggle small { color: var(--soft); font-size: 14.5px; line-height: 1.4; }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }

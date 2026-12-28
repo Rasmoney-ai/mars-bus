@@ -72,8 +72,6 @@ export class DomUI {
       b.disabled = taken;
       b.setAttribute('aria-label', taken ? `Plads ${n} (optaget)` : `Plads ${n}`);
     });
-    const seat = joined ? sh.seat : s.seat;
-    $('seat-label').textContent = seat ? `Plads ${seat} · ${SEATS.colorNames[seat - 1]} hjelm` : 'Ingen plads endnu';
     $('opt-comfort').checked = s.comfort;
     $('opt-sim').checked = s.simulated;
     // The simulated passengers are only for the solo ride.
