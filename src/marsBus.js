@@ -13,6 +13,8 @@
 // - opts.liveScreens: leave out the static route map and status strip; the
 //   app draws a live map on the sloping dashboard face (returned as dashFace).
 
+import { C, drawBadge, titleFont } from './style.js'; // APP: colours and typeface
+
 export function buildMarsBus(THREE, opts = {}) {
   const { seatBackScale = 1, liveScreens = false, seatsOnly = false } = opts; // APP: seatsOnly = only the seats (for the lander cabin)
   const V2 = (x, y) => new THREE.Vector2(x, y);
@@ -28,7 +30,7 @@ export function buildMarsBus(THREE, opts = {}) {
     const c = document.createElement('canvas'); c.width = c.height = S;
     const g = c.getContext('2d');
     g.fillStyle = '#1c2830'; g.fillRect(0, 0, S, S);
-    const F = (w, s) => `${w} ${s}px system-ui, "Segoe UI", sans-serif`;
+    const F = (w, s) => titleFont(s, w); // APP
 
     // route map
     g.save(); g.beginPath(); g.rect(0, 0, 1024, 576); g.clip();
@@ -92,44 +94,31 @@ export function buildMarsBus(THREE, opts = {}) {
     g.font = F(700, 40); g.fillStyle = '#39d98a'; g.fillText('AKTIV', 486, 644);
     g.textAlign = 'right'; g.font = F(700, 48); g.fillStyle = '#f3efe8'; g.fillText('12 km/t', 996, 644);
 
-    // mission badge (invented)
-    const [bx0, by0] = R.badge, cx = bx0 + 256, cy = by0 + 256;
-    g.clearRect(bx0, by0, 512, 512); g.fillStyle = '#f1efea'; g.fillRect(bx0, by0, 512, 512);
-    g.beginPath(); g.arc(cx, cy, 250, 0, Math.PI * 2); g.fillStyle = '#16324a'; g.fill();
-    g.lineWidth = 14; g.strokeStyle = '#e8c35a'; g.stroke();
-    g.beginPath(); g.arc(cx, cy + 6, 104, 0, Math.PI * 2); g.fillStyle = '#c4552f'; g.fill();
-    g.fillStyle = '#a2401f';
-    [[-30, -20, 30], [40, 30, 22], [-10, 50, 16], [50, -40, 12]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(cx + dx, cy + 6 + dy, r, 0, 7); g.fill(); });
-    g.save(); g.translate(cx, cy + 6); g.rotate(-0.32);
-    g.beginPath(); g.ellipse(0, 0, 168, 50, 0, 0, Math.PI * 2); g.lineWidth = 7; g.strokeStyle = '#e8c35a'; g.stroke();
-    g.beginPath(); g.arc(150, 22, 13, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.restore();
-    g.font = F(800, 50); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const word = 'MARSTUR', span = 1.25;
-    [...word].forEach((ch, i) => {
-      const a = -Math.PI / 2 - span / 2 + span * (i / (word.length - 1));
-      g.save(); g.translate(cx + Math.cos(a) * 196, cy + Math.sin(a) * 196); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
-    });
-    g.font = F(800, 58); g.fillText('R-10', cx, cy + 196);
+    // mission badge (APP: the shared one, see style.js)
+    const [bx0, by0] = R.badge;
+    g.fillStyle = '#f1efea'; g.fillRect(bx0, by0, 512, 512);
+    drawBadge(g, bx0 + 256, by0 + 256, 254);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
 
     // airlock sign
     const [lx, ly, lw, lh] = R.lock;
-    g.fillStyle = '#f2c230'; g.fillRect(lx, ly, lw, lh);
+    g.fillStyle = C.sun; g.fillRect(lx, ly, lw, lh);
     g.lineWidth = 10; g.strokeStyle = '#141414'; g.strokeRect(lx + 8, ly + 8, lw - 16, lh - 16);
     g.font = F(900, 86); g.fillStyle = '#141414'; g.fillText('LUFTSLUSE', lx + lw / 2, ly + lh / 2 + 4);
 
     // hazard stripes (vertical strip)
     const [hx, hy, hw, hh] = R.hazard;
     g.save(); g.beginPath(); g.rect(hx, hy, hw, hh); g.clip();
-    g.fillStyle = '#f2c230'; g.fillRect(hx, hy, hw, hh); g.fillStyle = '#141414';
+    g.fillStyle = C.sun; g.fillRect(hx, hy, hw, hh); g.fillStyle = '#141414';
     for (let y = hy - 64; y < hy + hh; y += 64) { g.beginPath(); g.moveTo(hx, y); g.lineTo(hx + hw, y - 32); g.lineTo(hx + hw, y); g.lineTo(hx, y + 32); g.closePath(); g.fill(); }
     g.restore();
 
     // seat numbers
     for (let i = 0; i < 10; i++) {
       const [x, y, w] = R.num(i);
-      g.fillStyle = '#1c2830'; g.beginPath(); g.roundRect(x + 8, y + 8, w - 16, w - 16, 26); g.fill();
-      g.lineWidth = 8; g.strokeStyle = '#e8c35a'; g.stroke();
-      g.font = F(800, 116); g.fillStyle = '#ffffff'; g.fillText(String(i + 1), x + w / 2, y + w / 2 + 6);
+      g.fillStyle = C.bg; g.beginPath(); g.roundRect(x + 8, y + 8, w - 16, w - 16, 26); g.fill();
+      g.lineWidth = 8; g.strokeStyle = C.mars; g.stroke();
+      g.font = F(900, 116); g.fillStyle = C.ink; g.fillText(String(i + 1), x + w / 2, y + w / 2 + 6);
     }
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.name = 'signage_atlas';
@@ -156,9 +145,9 @@ export function buildMarsBus(THREE, opts = {}) {
   const M = {
     hull: std('hull_white', '#f1efea', 0.55, 0, { map: hullTex }),
     lining: std('interior_lining', '#dcdcd5', 0.85, 0, { map: liningTex }),
-    floor: std('floor_rubber', '#474b4f', 0.92, 0, { map: floorTex }),
-    fabric: std('seat_fabric', '#2c5a86', 0.95, 0, { map: fabricTex }),
-    trim: std('trim_dark', '#2b2f34', 0.6, 0),
+    floor: std('floor_rubber', '#4c413c', 0.92, 0, { map: floorTex }),
+    fabric: std('seat_fabric', '#d9532c', 0.95, 0, { map: fabricTex }),
+    trim: std('trim_dark', '#33241e', 0.6, 0),
     gold: std('chassis_gold', '#d9ad4c', 0.38, 0.35),
     metal: std('metal_alu', '#bcc0c4', 0.35, 0.3),
     glass: new THREE.MeshStandardMaterial({ name: 'glass_tinted', color: '#a9d2dc', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.17, depthWrite: false, side: THREE.DoubleSide }),
@@ -349,7 +338,7 @@ export function buildMarsBus(THREE, opts = {}) {
   // ---------- dashboard ----------
   const dashProfile = poly([[-3.79, 0], [-3.0, 0], [-3.0, 0.4], [-3.1, 0.7], [-3.66, 0.76], [-3.79, 0.4]]);
   add('trim', inBasis(extr(new THREE.Shape(dashProfile), 2.38), SIDE, V3(1.19, 0, 0)));
-  add('light', BB(-1.1, 0.702, -3.12, 1.1, 0.712, -3.1), [0.35, 0.85, 1.0]);
+  add('light', BB(-1.1, 0.702, -3.12, 1.1, 0.712, -3.1), [1, 0.62, 0.25]); // APP: warm, like the floor lights
   add('sign', xf(atlasDisc(0.22, R.badge), [0, 0.22, -2.996])); // APP: round badge
   const pod = new THREE.Matrix4().compose(V3(0, 0.93, -3.28), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.26, 0, 0)), V3(1, 1, 1));
   if (!liveScreens) { // APP: the app puts a live map on the dashboard face instead (keeps the windshield clear)

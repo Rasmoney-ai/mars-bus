@@ -9,6 +9,7 @@
 // Light and shadow are baked into vertex colours from sunDir (model space).
 // All materials are MeshBasicMaterial + vertexColors. Needs a DOM for canvas textures.
 
+import { titleFont } from './style.js';
 let _tex = null, _mats = null;
 const A = 1024;
 const R = {
@@ -21,7 +22,7 @@ const R = {
 function textures(THREE) {
   if (_tex) return _tex;
   let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const F = (w, s) => `${w} ${s}px system-ui, "Segoe UI", sans-serif`;
+  const F = (w, s) => titleFont(s, w);
   const mk = (w, h, paint, tile) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); paint(g, w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

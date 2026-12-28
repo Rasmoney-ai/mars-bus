@@ -5,12 +5,14 @@
 // small steps; everything is computed from t.
 
 import * as THREE from 'three';
-import { RENDER, SEATS, NARRATION, NETWORK, ARRIVAL } from './config.js';
+import { RENDER, SEATS, NARRATION, NETWORK, ARRIVAL, SPLASH } from './config.js';
 import { Path, ROUTE } from './route.js';
 import { Timeline, smooth } from './timeline.js';
 import { createWorld } from './terrain.js';
 import { Bus, buildSeat, floorY, seatOrigin, seatPanelMatrix, screenPlacements } from './bus.js';
 import { Arrival } from './arrival.js';
+import { loadFonts } from './style.js';
+import { Splash } from './splash.js';
 import { PassengerView } from './passengers.js';
 import { PassengerSimulation } from './simulated.js';
 import { UserHands } from './hands.js';
@@ -24,6 +26,9 @@ import { DomUI } from './ui/dom.js';
 import { DesktopControls } from './desktop.js';
 import { VRSession } from './xr.js';
 import { createNetwork, roomName, POSE_LENGTH } from './network.js';
+
+// The typefaces must be there before the signs and screens are painted.
+await loadFonts();
 
 // --- Settings (start page or URL: ?seat=3&comfort=1&sim=0&speak=0&voice=rasmus&debug)
 // ?room=<name> joins the shared ride with that name (see network.js).
@@ -160,11 +165,15 @@ camera.add(fade);
 // --- Actions ------------------------------------------------------------------
 
 let autoPaused = false;
+let offSince = null; // when the headset was last taken off (or its menu opened)
 let userEyeReset = false;
 // VR: how much your seat is raised or lowered so your eyes end up at
 // SEATS.eyeHeight (measured shortly after entering VR and after recentering).
 let seatLift = 0;
 let calibrateIn = 0;
+// VR: where you sit and which way you face in the headset's own tracking
+// space, if the ride had to be turned to fit (see startRide).
+const align = { yaw: 0, x: 0, z: 0 };
 let comfortSwitch = null;
 const SWITCH_HALF = 0.35; // seconds to fade out (and in again)
 
@@ -258,7 +267,14 @@ const actions = {
 function applySeat() {
   seatOrigin(settings.seat, arrival.group.position);
   seatOrigin(settings.seat, rig.position);
-  if (vr.active) rig.position.y += seatLift;
+  rig.rotation.y = 0;
+  if (vr.active) {
+    rig.position.y += seatLift;
+    const c = Math.cos(align.yaw), s = Math.sin(align.yaw);
+    rig.rotation.y = -align.yaw;
+    rig.position.x -= c * align.x - s * align.z;
+    rig.position.z -= s * align.x + c * align.z;
+  }
   panel.mesh.matrix.copy(seatPanelMatrix(settings.seat));
   hands.setSeat(settings.seat);
 }
@@ -274,6 +290,50 @@ const panel = new SeatPanel((id) => {
 panel.mesh.matrixAutoUpdate = false;
 bus.group.add(panel.mesh);
 const interaction = new PanelInteraction(renderer, rig, panel, hands);
+
+// The start screen in VR (solo ride): stars, Mars and a Start button. While
+// it is shown, everything else but your hands is hidden.
+const splash = new Splash({
+  bus,
+  textures: { map: arrival.planet.uniforms.map.value, detail: arrival.planet.uniforms.detail.value },
+  controllers: interaction.controllers, rays: interaction.rays, camera,
+  onStart() { sound.unlock(); },
+  onBlack: startRide,
+});
+rig.add(splash.group);
+let hiddenBySplash = null;
+function coverRide(on) {
+  if (on && !hiddenBySplash) {
+    hiddenBySplash = [...scene.children, ...bus.group.children]
+      .filter((o) => o.visible && !o.isLight && o !== bus.group && o !== rig);
+    for (const o of hiddenBySplash) o.visible = false;
+  } else if (!on && hiddenBySplash) {
+    for (const o of hiddenBySplash) o.visible = true;
+    hiddenBySplash = null;
+  }
+}
+function openSplash() {
+  clock.pause();
+  clock.seek(0);
+  splash.open(performance.now());
+  coverRide(true);
+}
+function closeSplash() {
+  splash.close();
+  coverRide(false);
+}
+// Start was pressed, and the picture is black. The headset may have been
+// started by the teacher, so fit the ride to the one who wears it now.
+function startRide(from) {
+  coverRide(false);
+  const far = Math.hypot(from.x - align.x, from.z - align.z) > SPLASH.alignDistance;
+  const turn = Math.abs(Math.atan2(Math.sin(from.yaw - align.yaw), Math.cos(from.yaw - align.yaw)));
+  if (far || turn > THREE.MathUtils.degToRad(SPLASH.alignYawDeg)) Object.assign(align, from);
+  calibrateIn = 0;
+  calibrateEyes();
+  applySeat();
+  clock.play();
+}
 
 const dom = new DomUI(timeline, settings, actions);
 const desktop = new DesktopControls(renderer.domElement, camera, outsideCamera, actions);
@@ -292,6 +352,7 @@ const vr = new VRSession(renderer, {
   onStart() {
     userEyeReset = true;
     seatLift = vr.floorLevel ? 0 : SEATS.eyeHeight;
+    Object.assign(align, { yaw: 0, x: 0, z: 0 });
     calibrateIn = 10; // frames, so the headset pose has settled
     dom.hideAll();
     desktop.enabled = false;
@@ -302,10 +363,14 @@ const vr = new VRSession(renderer, {
       network.setActive(true);
       return;
     }
-    if (clock.getTime() >= timeline.duration) clock.seek(0);
-    clock.play();
+    // A new ride begins at the start screen; a ride left halfway goes on.
+    const t = clock.getTime();
+    if (t <= 0 || t >= timeline.duration) openSplash();
+    else clock.play();
   },
   onEnd() {
+    closeSplash();
+    offSince = null;
     if (shared) network.setActive(false);
     else clock.pause();
     applySeat();
@@ -316,6 +381,13 @@ const vr = new VRSession(renderer, {
     // Solo ride: pause while the Quest menu is open, continue afterwards.
     // The shared ride goes on for everyone else, so it is never paused here.
     if (shared) return;
+    // After the ride, a headset that has been off gets ready for the next pupil.
+    if (state !== 'visible') offSince ??= Date.now();
+    else {
+      const off = offSince === null ? 0 : (Date.now() - offSince) / 1000;
+      offSince = null;
+      if (off >= SPLASH.offSecondsBeforeReset && clock.getTime() >= timeline.duration) openSplash();
+    }
     if (state !== 'visible' && clock.playing) {
       clock.pause();
       autoPaused = true;
@@ -325,6 +397,8 @@ const vr = new VRSession(renderer, {
     }
   },
   onReset() {
+    Object.assign(align, { yaw: 0, x: 0, z: 0 });
+    applySeat();
     calibrateIn = 3;
     panel.flash('Billedet er rettet ind', performance.now());
   },
@@ -393,6 +467,15 @@ function placeSpeaker() {
   narration.setListener(spk.pos, spk.head, spk.fwd, spk.up);
 }
 
+// Raise or lower the seat, so your eyes are at SEATS.eyeHeight.
+function calibrateEyes() {
+  const y = camera.position.y;
+  if (!SEATS.autoEyeHeight || y <= -1 || y >= 2.5 || y === 0) return;
+  seatLift = SEATS.eyeHeight - y;
+  applySeat();
+  userEyeReset = true;
+}
+
 // --- Frame loop -----------------------------------------------------------------
 
 const view = { pose: {}, fade: 0, phase: null };
@@ -406,6 +489,9 @@ function frame() {
   const now = performance.now();
   const frameDt = Math.min(0.1, (now - lastFrame) / 1000);
   lastFrame = now;
+  // May start the ride (at black), so before the ride time is read.
+  interaction.hideRays();
+  const splashFade = vr.active ? splash.update(now, frameDt, narration.ready) : 0;
   const t = clock.getTime();
 
   // Sound cues passed since the last frame (not when jumping in time).
@@ -429,7 +515,10 @@ function frame() {
   timeline.view(t, settings.comfort, view);
   const inArrival = view.phase.type === 'arrival';
   if (inArrival) arrival.update(t - view.phase.t0, arrivalState);
-  showArrival(inArrival);
+  if (splash.covering) {
+    scene.background = splash.background;
+    scene.fog = arrivalState.fog; // far away; no fog at all would rebuild the shaders
+  } else showArrival(inArrival);
   bus.setPose(inArrival ? landerPose : view.pose);
   // World matrices of everything in the bus (panel, rig, hands) must match
   // this frame's bus pose before the hands and buttons are checked.
@@ -441,14 +530,7 @@ function frame() {
   screens.update(status, view, clock.playing, now);
   // Simulated classmates follow your own eye height (slowly, so they do not
   // bob when you move your head).
-  if (vr.active && calibrateIn > 0 && --calibrateIn === 0 && SEATS.autoEyeHeight) {
-    const y = camera.position.y;
-    if (y > -1 && y < 2.5 && y !== 0) {
-      seatLift = SEATS.eyeHeight - y;
-      applySeat();
-      userEyeReset = true;
-    }
-  }
+  if (vr.active && calibrateIn > 0 && --calibrateIn === 0) calibrateEyes();
   const eye = camera.position.y + (vr.active ? seatLift : 0);
   if (vr.active && eye > 0.5 && eye < 2.2) {
     if (userEyeReset) { userEye = eye; userEyeReset = false; }
@@ -462,7 +544,7 @@ function frame() {
 
   if (vr.active) {
     hands.update();
-    interaction.update();
+    if (!splash.covering) interaction.update();
   }
   if (shared) sendOwnPose(now);
   let line = status.big ? `${status.title} ${status.big}` : status.title;
@@ -482,7 +564,7 @@ function frame() {
     line: settings.debug ? `${line} · ${fps} fps` : line,
   }, now);
 
-  const fadeLevel = Math.max(view.fade, switchFade);
+  const fadeLevel = Math.max(view.fade, switchFade, splashFade);
   fade.visible = fadeLevel > 0.001;
   fade.material.opacity = fadeLevel;
   sound.setEngine(inArrival ? arrivalState.engine * 3 : view.pose.v, clock.playing);
@@ -518,11 +600,13 @@ arrival.group.visible = bus.model.visible = bus.extras.visible = true;
 screens.info.mesh.visible = screens.dash.mesh.visible = world.lander.visible = true;
 world.group.visible = world.sky.visible = true;
 fade.visible = true;
+splash.group.visible = splash.button.mesh.visible = true;
 interaction.cursor.visible = true;
 for (const r of interaction.rays) r.visible = true;
 renderer.compile(scene, camera);
 arrivalShown = null; // the first frame sets what is shown
 fade.visible = false;
+splash.group.visible = false;
 interaction.cursor.visible = false;
 for (const r of interaction.rays) r.visible = false;
 
@@ -532,4 +616,4 @@ vr.checkSupport().then(({ supported, message }) => dom.setVRStatus(supported, me
 dom.setReady();
 
 // For testing in the browser console.
-window.marsbus = { clock, timeline, settings, narration, actions, renderer, scene, network, desktop, world, panel, interaction, vr, hands, camera, rig, bus, passengers, simulation };
+window.marsbus = { arrival, clock, timeline, settings, narration, actions, renderer, scene, network, desktop, world, panel, interaction, splash, vr, hands, camera, rig, bus, passengers, simulation };

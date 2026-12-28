@@ -44,7 +44,8 @@ function start() {
   for (let n = 1; n <= SEATS.count; n++) {
     const b = document.createElement('div');
     b.className = `seat ${n % 2 === 1 ? 'left' : 'right'} empty`;
-    b.innerHTML = `<span class="dot" style="background:${SEATS.colors[n - 1]}"></span>${n}`;
+    b.style.setProperty('--c', SEATS.colors[n - 1]);
+    b.innerHTML = `<span class="num">${n}</span><span class="dot"></span>`;
     $('c-seats').appendChild(b);
     seatBoxes.push(b);
   }

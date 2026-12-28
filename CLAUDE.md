@@ -60,6 +60,7 @@ Kørsel i VR giver let kvalme. Disse regler går forud for alt andet, også graf
 - Stiliseret low-poly bygget i kode. Ingen eksterne 3D-modeller i trin 1.
 - Mars: rødbrun jord med sten og klipper, butterscotch-farvet himmel med støvdis.
 - Passagerer: astronauthjelm med visir og to handsker. Hvert sæde har sin egen hjelmfarve.
+- Sider, skærme, skilte og logo følger designstilen "Marsstøv" (`docs/marsstoev.md`), som også bruges i projektoverblikket, upload-siden og Mars-Lab. Farver og skrifter hentes fra `src/style.js` og `css/style.css`.
 
 ## Plan
 

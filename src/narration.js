@@ -69,6 +69,12 @@ export class Narration {
     if (!on) this._stop();
   }
 
+  // The first recording is ready to play (or there is none to wait for).
+  get ready() {
+    const first = this.parts[0];
+    return !this.enabled || !first || first.missing || first.buffer !== null;
+  }
+
   // Called every frame with the ride time and whether the ride is running.
   update(t, running) {
     const ctx = this.sound.ctx;

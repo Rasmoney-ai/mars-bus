@@ -10,8 +10,13 @@ Trin 1 (soloturen) er bygget: én passager, lokalt ur og simulerede medpassagere
 
 1. Åbn linket i Meta Quest-browseren.
 2. Vælg plads (1-10). Plads 1 og 2 sidder forrest.
-3. Tryk **Gå ind i VR**. Turen starter efter en velkomst og en nedtælling.
-4. Sid ned, og kig lige frem. Hold Meta-knappen inde for at rette billedet ind. Øjenhøjden sættes selv til en naturlig siddehøjde, når du går ind i VR, og når du retter ind.
+3. Tryk **Gå ind i VR**. Så kommer startskærmen: stjerner hele vejen rundt, Mars og en **Start**-knap, der følger blikket. Den venter, til der bliver trykket, så læreren kan gøre alle briller klar, før eleverne får dem på.
+4. Peg på **Start**, og knib to fingre sammen (eller tryk på aftrækkeren). Så begynder turen.
+5. Sid ned, og kig lige frem. Hold Meta-knappen inde for at rette billedet ind. Øjenhøjden sættes selv til en naturlig siddehøjde, når du går ind i VR, og når du retter ind.
+
+![Startskærmen i VR](docs/startskaerm.jpg)
+
+Når turen er slut, og brillen har været taget af i 20 sekunder, kommer startskærmen igen til den næste elev. Den fælles tur har ingen startskærm: Dér starter læreren turen.
 
 Den lille skærm foran din plads har knapperne **Pause / Fortsæt**, **Forfra / Kør igen** og **Komfort til/fra**. Du kan:
 
@@ -107,6 +112,9 @@ Eksempel: `https://rasmoney-ai.github.io/mars-bus/?seat=5&comfort=1`
 | `src/rover.js` | Curiosity kører mellem sten ved Murray Buttes, med hjul, mast og arm |
 | `src/suitGear.js` | hjelm og handsker, lavet med Claude Design |
 | `src/suit.js` | gør hjelm og handsker lette nok til brillen |
+| `src/style.js` | designstilen "Marsstøv": farver, skrifter og logo (se `docs/marsstoev.md`) |
+| `src/splash.js` | startskærmen i VR (tider og afstande står i `src/config.js` under `SPLASH`) |
+| `fonts/` | skrifterne Archivo og Inter (fri licens, OFL) |
 | `src/passengers.js` | tegner passagerer (hjelm og handsker) ud fra data |
 | `src/simulated.js` | simulerede passagerer |
 | `src/hands.js` | dine egne hænder som handsker |

@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mars-bussen</title>
+  <link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.js" } }
@@ -12,28 +14,19 @@
 <body>
   <div id="app"></div>
 
-  <section id="start" class="overlay">
-    <div class="card">
-      <header class="title">
-        <canvas id="badge" width="256" height="256" aria-hidden="true"></canvas>
-        <div>
-          <h1>Mars-bussen</h1>
-          <p class="lead">Fra landingspladsen til Marsbasen</p>
-        </div>
-      </header>
-
-      <div class="columns">
-        <div class="seat-picker">
-          <h2>Vælg din plads</h2>
-          <div class="bus-plan">
-            <div class="bus-front">Forrest</div>
-            <div id="seats" class="seats"></div>
+  <section id="start" class="page">
+    <header class="bar pad"><div class="in"><div class="brand">mars-bussen</div></div></header>
+    <main class="pad">
+      <div class="in hero">
+        <div class="say">
+          <h1>Klar til Mars?</h1>
+          <p class="lead">Vælg din plads i bussen, og tag brillen på. Turen går fra landingspladsen ud til det sted, hvor jeres base skal bygges.</p>
+          <div class="actions">
+            <button id="btn-vr" class="go" disabled>Gå ind i VR</button>
+            <button id="btn-desktop" class="ghost" disabled>Se på skærmen</button>
           </div>
-          <p id="seat-label" class="seat-label"></p>
+          <p id="vr-status" class="status">Indlæser landskabet …</p>
           <p id="room-status" class="room-status" hidden></p>
-        </div>
-
-        <div class="side">
           <div class="options">
             <label class="toggle">
               <input type="checkbox" id="opt-comfort">
@@ -48,16 +41,28 @@
                 <small>Viser simulerede passagerer på de andre pladser.</small></span>
             </label>
           </div>
-
-          <div class="actions">
-            <button id="btn-vr" class="primary" disabled>Gå ind i VR</button>
-            <button id="btn-desktop" disabled>Se på skærmen</button>
-          </div>
-          <p id="vr-status" class="note">Indlæser landskabet …</p>
           <p class="note">Sid ned på stolen, og kig lige frem. Hold Meta-knappen inde for at rette billedet ind.</p>
         </div>
+
+        <div class="view">
+          <svg class="mars" viewBox="0 0 520 440" aria-hidden="true">
+            <defs>
+              <radialGradient id="pl" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#ff9a62"/><stop offset=".55" stop-color="#d9532c"/><stop offset="1" stop-color="#7a2410"/></radialGradient>
+              <radialGradient id="glow"><stop offset=".6" stop-color="#6fc6d0" stop-opacity=".35"/><stop offset="1" stop-color="#6fc6d0" stop-opacity="0"/></radialGradient>
+              <clipPath id="pc"><circle cx="260" cy="220" r="170"/></clipPath>
+            </defs>
+            <g fill="#f7ede5"><circle cx="40" cy="40" r="2"/><circle cx="480" cy="70" r="1.6"/><circle cx="90" cy="380" r="1.4"/><circle cx="470" cy="360" r="2"/><circle cx="430" cy="20" r="1.2"/><circle cx="70" cy="150" r="2.2"/></g>
+            <circle cx="260" cy="220" r="205" fill="url(#glow)"/><circle cx="260" cy="220" r="170" fill="url(#pl)"/>
+            <g clip-path="url(#pc)"><g class="spin" fill="#7a2410" opacity=".45"><ellipse cx="200" cy="130" rx="26" ry="18"/><ellipse cx="350" cy="280" rx="38" ry="28"/><ellipse cx="340" cy="130" rx="14" ry="11"/><ellipse cx="150" cy="290" rx="18" ry="14"/><ellipse cx="250" cy="350" rx="12" ry="9"/></g></g>
+          </svg>
+          <div class="bus-plan">
+            <div class="bus-front">Forrest</div>
+            <div id="seats" class="seats"></div>
+            <p id="seat-label" class="seat-label"></p>
+          </div>
+        </div>
       </div>
-    </div>
+    </main>
   </section>
 
   <section id="hud" hidden>

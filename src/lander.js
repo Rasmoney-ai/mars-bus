@@ -14,10 +14,12 @@ const RECT = {
   solar: [256, 512, 256, 256], rad: [512, 512, 256, 256],
 };
 
+import { drawBadge, titleFont } from './style.js'; // APP
+
 function makeAtlas(THREE) {
   const c = document.createElement('canvas'); c.width = c.height = A;
   const g = c.getContext('2d');
-  const F = (w, s) => `${w} ${s}px system-ui, "Segoe UI", sans-serif`;
+  const F = (w, s) => titleFont(s, w); // APP
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, A, A);
 
@@ -61,19 +63,11 @@ function makeAtlas(THREE) {
   // serial number
   g.fillStyle = '#f4f3ef'; g.fillRect(512, 384, 512, 128);
   g.fillStyle = '#1c2830'; g.font = F(900, 104); g.fillText('LM-03', 700, 452);
-  g.font = F(700, 30); g.textAlign = 'left'; g.fillText('MARSTUR', 866, 430); g.fillText('R-10', 866, 470);
+  g.font = F(700, 30); g.textAlign = 'left'; g.fillText('mars-bussen', 866, 430); g.fillText('R-10', 866, 470);
 
-  // mission badge (same as bus)
-  const bx = 128, by = 640, s = 256, R = s * 0.48;
+  // mission badge (APP: the shared one, see style.js)
   g.fillStyle = '#f4f3ef'; g.fillRect(0, 512, 256, 256);
-  g.beginPath(); g.arc(bx, by, R, 0, 7); g.fillStyle = '#16324a'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#e8c35a'; g.stroke();
-  g.beginPath(); g.arc(bx, by + 3, s * 0.2, 0, 7); g.fillStyle = '#c4552f'; g.fill();
-  g.fillStyle = '#a2401f'; [[-14, -10, 14], [18, 14, 10], [-4, 24, 8]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(bx + dx, by + 3 + dy, r, 0, 7); g.fill(); });
-  g.save(); g.translate(bx, by + 3); g.rotate(-0.32); g.beginPath(); g.ellipse(0, 0, s * 0.33, s * 0.1, 0, 0, 7); g.lineWidth = 4; g.strokeStyle = '#e8c35a'; g.stroke();
-  g.beginPath(); g.arc(s * 0.3, s * 0.045, 6, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore();
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = F(800, 26);
-  [...'MARSTUR'].forEach((ch, i) => { const a = -Math.PI / 2 - 0.625 + 1.25 * i / 6; g.save(); g.translate(bx + Math.cos(a) * 97, by + Math.sin(a) * 97); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); });
-  g.font = F(800, 30); g.fillText('R-10', bx, by + 97);
+  drawBadge(g, 128, 640, 124);
 
   // solar cells
   g.fillStyle = '#c9ccd0'; g.fillRect(256, 512, 256, 256);

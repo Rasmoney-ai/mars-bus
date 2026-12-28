@@ -33,8 +33,8 @@ export const SEATS = {
   autoEyeHeight: true,
   // One helmet colour per seat (seat 1 first).
   colors: [
-    '#e53935', '#fb8c00', '#fdd835', '#7cb342', '#00a88f',
-    '#29b6f6', '#3f51b5', '#9c27b0', '#ec407a', '#eceff1',
+    '#ee4035', '#ff8a3d', '#ffd166', '#8fce5a', '#2fc7a4',
+    '#7cc8f5', '#5876ea', '#b9a3ff', '#ff8fb8', '#f7ede5',
   ],
   colorNames: [
     'rød', 'orange', 'gul', 'grøn', 'turkis',
@@ -99,6 +99,24 @@ export const ARRIVAL = {
   // whatever guide voice is chosen. Played as it is, without the bus
   // loudspeaker sound.
   speak: { folder: 'audio/intro/', name: '00-traeningsprogrammet', delay: 0, clean: true },
+};
+
+// --- Start screen in VR (src/splash.js) --------------------------------------
+export const SPLASH = {
+  distance: 2.6,            // from your head to the text and the planet (m)
+  followSpeed: 3.5,         // higher = follows the head faster
+  spinPerSecond: 0.06,      // the planet turns (radians per second)
+  atLeastSeconds: 1,        // before the Start button appears
+  atMostSeconds: 12,        // ... even if the sound is still not loaded
+  fadeOutSeconds: 0.8,      // to black when Start is pressed ...
+  fadeInSeconds: 1.2,       // ... and in again in the landing craft
+  // On Start the ride is turned to face the way you sit, if the headset was
+  // started somewhere else (by the teacher, before it was handed out).
+  alignYawDeg: 30,
+  alignDistance: 0.4,       // m
+  // When the ride is over and the headset has been off this long, the start
+  // screen comes back for the next pupil.
+  offSecondsBeforeReset: 20,
 };
 
 export const TIMELINE = {

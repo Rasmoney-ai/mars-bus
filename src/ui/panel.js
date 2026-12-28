@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { CanvasScreen, roundRect, fitText } from './screens.js';
+import { C } from '../style.js';
 
 const W = 512, H = 256;
 
@@ -48,12 +49,12 @@ export class SeatPanel {
 
     const key = `${buttons.map((b) => b.label).join(',')}|${this.hover}|${state.line}|${msg}`;
     this.screen.redraw(key, (ctx) => {
-      ctx.fillStyle = '#0d1520';
+      ctx.fillStyle = C.bg;
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#2e4a66';
+      ctx.strokeStyle = C.line;
       ctx.lineWidth = 6;
       ctx.strokeRect(3, 3, W - 6, H - 6);
-      ctx.fillStyle = msg ? '#6fe39a' : '#ffffff';
+      ctx.fillStyle = msg ? C.sun : C.ink;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       // Without buttons the text gets the whole screen.
@@ -61,10 +62,10 @@ export class SeatPanel {
       fitText(ctx, msg || state.line || '', W / 2, textY, W - 40, buttons.length ? 38 : 46);
       for (const b of buttons) {
         const hot = this.hover === b.id;
-        ctx.fillStyle = b.primary ? (hot ? '#ffb45c' : '#e0772f') : (hot ? '#4d6b88' : '#2e4a66');
+        ctx.fillStyle = b.primary ? (hot ? C.sun : C.mars) : (hot ? C.line : C.bg3);
         roundRect(ctx, b.x, b.y, b.w, b.h, 18);
         ctx.fill();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = b.primary ? C.dark : C.ink;
         fitText(ctx, b.label, b.x + b.w / 2, b.y + b.h / 2 + 2, b.w - 20, 38);
       }
     });
@@ -115,6 +116,10 @@ export class PanelInteraction {
     panel.mesh.add(this.cursor);
     this.pokeActive = [false, false];
     this._v = new THREE.Vector3();
+  }
+
+  hideRays() {
+    for (const r of this.rays) r.visible = false;
   }
 
   // Call after the bus pose (and its world matrices) is updated for this frame.

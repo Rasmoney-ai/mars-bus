@@ -11,6 +11,7 @@
 // MeshBasicMaterial + vertexColors, merged into three meshes (plain, atlas,
 // ground). Static: nothing is updated per frame. Needs a DOM for the canvas.
 
+import { titleFont } from './style.js';
 let _tex = null, _mats = null;
 const A = 512;
 // Atlas regions [x, y, w, h] in pixels.
@@ -27,7 +28,7 @@ function textures(THREE) {
   if (_tex) return _tex;
   const c = document.createElement('canvas'); c.width = A; c.height = A;
   const g = c.getContext('2d');
-  const F = (w, s) => `${w} ${s}px system-ui, "Segoe UI", sans-serif`;
+  const F = (w, s) => titleFont(s, w);
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, A, A);
   // BYGGEPLADS sign: white board, orange bands, dark text
   { const [x, y, w, h] = R.sign;

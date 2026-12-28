@@ -6,12 +6,13 @@
 // upload stays cheap. The text is a pure function of the arrival time.
 
 import * as THREE from 'three';
+import { C, textFont, titleFont } from '../style.js';
 
 const SIZE = 512;
 const CONSOLE = { x: 0, y: 0, w: 512, h: 256 };
 const STRIP = { x: 0, y: 256, w: 512, h: 64 };
 
-const FONT = (w, s) => `${w} ${s}px system-ui, "Segoe UI", Roboto, sans-serif`;
+const FONT = (w, s) => (w >= 800 ? titleFont(s) : textFont(s, w));
 
 function fmtNumber(n) {
   return Math.round(n).toLocaleString('da-DK');
@@ -82,20 +83,20 @@ export class Displays {
 
   draw(info) {
     const g = this.ctx;
-    const accent = info.phase === 'entry' ? '#ffb35c' : info.phase === 'landed' ? '#7dffa8' : '#7fd8ff';
+    const accent = info.phase === 'entry' ? C.sun : info.phase === 'landed' ? C.mint : C.mars;
 
     // --- console screen ---
     {
       const { x, y, w, h } = CONSOLE;
-      g.fillStyle = '#081420';
+      g.fillStyle = C.bg;
       g.fillRect(x, y, w, h);
-      g.strokeStyle = 'rgba(127,216,255,0.12)';
+      g.strokeStyle = 'rgba(201,173,160,0.1)';
       g.lineWidth = 1;
       for (let gx = 16; gx < w; gx += 32) { g.beginPath(); g.moveTo(x + gx, y); g.lineTo(x + gx, y + h); g.stroke(); }
       for (let gy = 16; gy < h; gy += 32) { g.beginPath(); g.moveTo(x, y + gy); g.lineTo(x + w, y + gy); g.stroke(); }
       g.textBaseline = 'middle';
       g.textAlign = 'left';
-      g.fillStyle = 'rgba(200,230,255,0.7)';
+      g.fillStyle = C.soft;
       g.font = FONT(700, 20);
       g.fillText('LM-03 · LANDINGSFARTØJ', x + 18, y + 24);
       g.textAlign = 'right';
@@ -105,18 +106,18 @@ export class Displays {
       g.fillStyle = accent;
       g.font = FONT(800, 38);
       g.fillText(info.title, x + 18, y + 70, w - 36);
-      g.fillStyle = '#e8f4ff';
+      g.fillStyle = C.ink;
       g.font = FONT(600, 24);
       g.fillText(`Højde: ${fmtAltitude(info.altitude)}`, x + 18, y + 118);
       g.fillText(`Fart: ${fmtSpeed(info.speed)}`, x + 18, y + 150);
-      g.fillStyle = 'rgba(200,230,255,0.75)';
+      g.fillStyle = C.soft;
       g.font = FONT(500, 20);
       g.fillText(info.note, x + 18, y + 184, w - 160);
 
       // Mars and the craft's path to it.
       const mx = x + w - 70, my = y + 140, mr = 44;
       const grad = g.createRadialGradient(mx - 14, my - 14, 4, mx, my, mr);
-      grad.addColorStop(0, '#f0a06a'); grad.addColorStop(0.7, '#b8532c'); grad.addColorStop(1, '#6e2c18');
+      grad.addColorStop(0, '#ff9a62'); grad.addColorStop(0.6, '#d9532c'); grad.addColorStop(1, '#7a2410');
       g.fillStyle = grad;
       g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#ffffff';
@@ -124,11 +125,11 @@ export class Displays {
 
       // progress bar
       const bx = x + 18, by = y + h - 34, bw = w - 36;
-      g.fillStyle = 'rgba(127,216,255,0.18)';
+      g.fillStyle = C.bg3;
       g.fillRect(bx, by, bw, 12);
       g.fillStyle = accent;
       g.fillRect(bx, by, bw * info.progress, 12);
-      g.fillStyle = 'rgba(200,230,255,0.75)';
+      g.fillStyle = C.soft;
       g.font = FONT(600, 14);
       g.textAlign = 'left';
       g.fillText('KREDSLØB', bx, by - 12);
@@ -141,7 +142,7 @@ export class Displays {
     // --- strip under the ceiling ---
     {
       const { x, y, w, h } = STRIP;
-      g.fillStyle = '#061018';
+      g.fillStyle = C.bg;
       g.fillRect(x, y, w, h);
       g.textBaseline = 'middle';
       g.textAlign = 'left';
@@ -149,7 +150,7 @@ export class Displays {
       g.font = FONT(800, 30);
       g.fillText(info.title, x + 14, y + h / 2 + 1, 300);
       g.textAlign = 'right';
-      g.fillStyle = '#e8f4ff';
+      g.fillStyle = C.ink;
       g.font = FONT(700, 30);
       g.fillText(fmtAltitude(info.altitude), x + w - 14, y + h / 2 + 1, 190);
     }

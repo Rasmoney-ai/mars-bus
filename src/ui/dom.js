@@ -3,7 +3,6 @@
 
 import { SEATS } from '../config.js';
 import { formatTime } from '../timeline.js';
-import { drawBadge } from './screens.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,15 +21,14 @@ export class DomUI {
     this.vrSupported = false;
     this.ready = false;       // the landscape is built: the ride can be shown
 
-    drawBadge($('badge').getContext('2d'), 256);
-
     // Seat buttons, laid out like the bus (front at the top).
     const seats = $('seats');
     this.seatButtons = [];
     for (let n = 1; n <= SEATS.count; n++) {
       const b = document.createElement('button');
       b.className = `seat ${n % 2 === 1 ? 'left' : 'right'}`;
-      b.innerHTML = `<span class="dot" style="background:${SEATS.colors[n - 1]}"></span>${n}`;
+      b.style.setProperty('--c', SEATS.colors[n - 1]);
+      b.innerHTML = `<span class="num">${n}</span><span class="dot"></span>`;
       b.setAttribute('aria-label', `Plads ${n}`);
       b.addEventListener('click', () => actions.selectSeat(n));
       seats.appendChild(b);

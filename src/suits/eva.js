@@ -10,8 +10,8 @@ export const info = { id: 'eva', name: 'Klassisk EVA' };
 const WHITE = '#f1efe9';   // outer fabric
 const SHADE = '#d9d5cb';   // bellows, under-layers
 const METAL = '#b4b9c0';   // bearings
-const GOLD = '#d9ad4c';
-const DARK = '#3a3e44';    // soles, panel
+const TRIM = '#ff6a3d';   // orange details (style.js)
+const DARK = '#3b2a23';    // soles, panel
 const GREY = '#8d9298';
 
 export function buildSuit(THREE, { detail = 0.5 } = {}) {
@@ -56,7 +56,7 @@ export function buildSuit(THREE, { detail = 0.5 } = {}) {
     // thigh: from the hip forward to the knee (closed at the hip end)
     k.add('plain', lathe([x, 0.522, 0.06], knee, [[0, 0.03], [0.05, 0.08], [0.2, 0.086], [0.85, 0.078], [1, 0.072]]), WHITE);
     k.add('plain', rim([x, 0.522, 0.005], [x, 0.521, -0.02], 0.084, 0.008), METAL); // thigh bearing
-    if (near) k.add('plain', rim([x, 0.521, -0.02], [x, 0.52, -0.027], 0.084, 0.005), GOLD);
+    if (near) k.add('plain', rim([x, 0.521, -0.02], [x, 0.52, -0.027], 0.084, 0.005), TRIM);
     k.add('accent', band([x, 0.519, -0.065], [x, 0.516, -0.175], 0.0865, 0.0835)); // crew ID stripe
     // knee joint, bellows below it, smooth shin
     k.add('plain', k.ball(knee, 0.077, [1, 1, 1], 9, 6), WHITE);
@@ -90,15 +90,15 @@ export function buildSuit(THREE, { detail = 0.5 } = {}) {
   const tilt = [-0.15, 0, 0], cz = -0.15;
   k.add('plain', k.box([0, 0.285, cz], [0.17, 0.095, 0.034], tilt), '#e6e4de');
   k.add('plain', k.box([0, 0.29, cz - 0.017], [0.13, 0.062, 0.006], tilt), DARK);
-  const btn = [['#e04a3a', -0.045], ['#f0c440', -0.017], ['#4cbf6a', 0.011]];
+  const btn = [['#ff6a3d', -0.045], ['#ffd166', -0.017], ['#7ee0b5', 0.011]];
   for (const [c, bx] of btn) k.add('plain', k.box([bx, 0.3, cz - 0.02], [0.018, 0.018, 0.006], tilt), c);
   k.add('plain', k.tube([0.045, 0.297, cz - 0.018], [0.045, 0.297, cz - 0.026], 0.013, 0.013, 8), '#cfd3d7'); // dial
   if (near) {
-    k.add('plain', k.box([0, 0.272, cz - 0.02], [0.1, 0.012, 0.004], tilt), '#7fc4e8'); // little display strip
+    k.add('plain', k.box([0, 0.272, cz - 0.02], [0.1, 0.012, 0.004], tilt), '#6fc6d0'); // little display strip
     for (const s of [-1, 1]) k.add('plain', k.box([s * 0.055, 0.338, cz + 0.004], [0.022, 0.014, 0.018]), GREY); // knobs on top
   }
   // hose connectors on the lower chest
-  for (const [s, c] of [[-1, '#3a78c8'], [1, '#d0503e']]) {
+  for (const [s, c] of [[-1, '#6fc6d0'], [1, '#ff6a3d']]) {
     const p = [s * 0.12, 0.21, -0.12], q = [s * 0.13, 0.205, -0.148];
     k.add('plain', k.tube(p, q, 0.02, 0.019, 8), METAL);
     k.add('plain', k.tube(q, [s * 0.132, 0.204, -0.16], 0.023, 0.023, 8), c);
@@ -120,7 +120,7 @@ export function buildSuit(THREE, { detail = 0.5 } = {}) {
   k.add('plain', lathe([0, 0, -0.01], [0, 0, -0.1], [[0, 0.062], ...bellows(0.1, 1, 0.056, 0.008, 3)]), SHADE);
   k.add('plain', lathe([0, 0, -0.1], [0, 0, -FA + 0.005], [[0, 0.058], [0.1, 0.059], [0.85, 0.05], [1, 0.047]]), WHITE);
   k.add('plain', rim([0, 0, -0.228], [0, 0, -0.245], 0.047, 0.007), METAL); // wrist disconnect
-  if (near) k.add('plain', rim([0, 0, -0.218], [0, 0, -0.226], 0.049, 0.004), GOLD);
+  if (near) k.add('plain', rim([0, 0, -0.218], [0, 0, -0.226], 0.049, 0.004), TRIM);
   const forearm = k.take();
 
   return { legs, torso, upperArm, forearm, shoulder: [0.2, 0.41, 0], upperArmLength: UA, forearmLength: FA };

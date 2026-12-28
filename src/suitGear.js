@@ -22,6 +22,8 @@ export const JOINTS = [
 ];
 const FINGERS = ['thumb', 'index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'];
 
+import { C, drawBadge, titleFont } from './style.js'; // APP: colours, typeface and badge
+
 let _mats = null;
 function canvasTex(THREE, w, h, paint, repeat) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -29,18 +31,6 @@ function canvasTex(THREE, w, h, paint, repeat) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
-}
-function drawBadge(g, x, y, s) {
-  const cx = x + s / 2, cy = y + s / 2, R = s * 0.49;
-  g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fillStyle = '#16324a'; g.fill();
-  g.lineWidth = s * 0.03; g.strokeStyle = '#e8c35a'; g.stroke();
-  g.beginPath(); g.arc(cx, cy + s * 0.01, s * 0.2, 0, 7); g.fillStyle = '#c4552f'; g.fill();
-  g.save(); g.translate(cx, cy); g.rotate(-0.32); g.beginPath(); g.ellipse(0, 0, s * 0.33, s * 0.1, 0, 0, 7);
-  g.lineWidth = s * 0.014; g.strokeStyle = '#e8c35a'; g.stroke(); g.restore();
-  g.font = `800 ${s * 0.1}px system-ui, sans-serif`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const w = 'MARSTUR', span = 1.25;
-  [...w].forEach((ch, i) => { const a = -Math.PI / 2 - span / 2 + span * i / (w.length - 1); g.save(); g.translate(cx + Math.cos(a) * s * 0.38, cy + Math.sin(a) * s * 0.38); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); });
-  g.font = `800 ${s * 0.11}px system-ui, sans-serif`; g.fillText('R-10', cx, cy + s * 0.38);
 }
 function materials(THREE) {
   if (_mats) return _mats;
@@ -59,12 +49,12 @@ function materials(THREE) {
   });
   const atlas = canvasTex(THREE, 1024, 512, (g) => {
     g.fillStyle = '#f1efea'; g.fillRect(0, 0, 1024, 512);
-    drawBadge(g, 0, 0, 512);
+    drawBadge(g, 256, 256, 254);
     for (let i = 0; i < 10; i++) {
       const x = 512 + (i % 5) * 102, y = (i / 5 | 0) * 102;
-      g.fillStyle = '#1c2830'; g.beginPath(); g.roundRect(x + 4, y + 4, 94, 94, 16); g.fill();
-      g.lineWidth = 5; g.strokeStyle = '#e8c35a'; g.stroke();
-      g.font = '800 62px system-ui, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = C.bg; g.beginPath(); g.roundRect(x + 4, y + 4, 94, 94, 16); g.fill();
+      g.lineWidth = 5; g.strokeStyle = C.mars; g.stroke();
+      g.font = titleFont(62); g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(String(i + 1), x + 51, y + 55);
     }
   });
@@ -72,8 +62,8 @@ function materials(THREE) {
     shell: new THREE.MeshStandardMaterial({ name: 'helmet_shell', color: '#f1efea', roughness: 0.42, metalness: 0 }),
     visor: new THREE.MeshStandardMaterial({ name: 'visor_dark', color: '#ffffff', map: visorTex, roughness: 0.12, metalness: 0.3 }),
     fabric: new THREE.MeshStandardMaterial({ name: 'suit_fabric', color: '#ecebe6', map: weave, roughness: 0.95, metalness: 0 }),
-    rubber: new THREE.MeshStandardMaterial({ name: 'rubber_dark', color: '#2b2f34', roughness: 0.75, metalness: 0 }),
-    gold: new THREE.MeshStandardMaterial({ name: 'suit_gold', color: '#d9ad4c', roughness: 0.38, metalness: 0.35 }),
+    rubber: new THREE.MeshStandardMaterial({ name: 'rubber_dark', color: '#33241e', roughness: 0.75, metalness: 0 }),
+    gold: new THREE.MeshStandardMaterial({ name: 'suit_gold', color: C.mars, roughness: 0.38, metalness: 0.35 }),
     metal: new THREE.MeshStandardMaterial({ name: 'suit_metal', color: '#bcc0c4', roughness: 0.35, metalness: 0.3 }),
     light: new THREE.MeshBasicMaterial({ name: 'suit_light', color: '#fff4dd', toneMapped: false }),
     sign: new THREE.MeshBasicMaterial({ name: 'suit_signage', map: atlas, toneMapped: false }),
