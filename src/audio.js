@@ -2,7 +2,7 @@
 // motor hum that follows the bus speed, and short signals from the timeline
 // (countdown beeps, departure, a chime at each stop).
 
-import { COMFORT } from './config.js';
+import { COMFORT, EFFECTS } from './config.js';
 
 export class Sound {
   constructor() {
@@ -20,6 +20,10 @@ export class Sound {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 0.9;
       this.master.connect(this.ctx.destination);
+      // Everything made in this file; the speak and music go straight to master.
+      this.effects = this.ctx.createGain();
+      this.effects.gain.value = 10 ** (EFFECTS.db / 20);
+      this.effects.connect(this.master);
       this._buildEngine();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -34,7 +38,7 @@ export class Sound {
     const ctx = this.ctx;
     const out = ctx.createGain();
     out.gain.value = 0;
-    out.connect(this.master);
+    out.connect(this.effects);
 
     // Low hum: sawtooth through a low-pass filter.
     const hum = ctx.createOscillator();
@@ -107,7 +111,7 @@ export class Sound {
     g.gain.setValueAtTime(0.0001, start);
     g.gain.exponentialRampToValueAtTime(gain, start + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    osc.connect(g).connect(this.master);
+    osc.connect(g).connect(this.effects);
     osc.start(start);
     osc.stop(start + dur + 0.05);
   }
@@ -145,7 +149,7 @@ export class Sound {
         g.gain.setValueAtTime(0.0001, t);
         g.gain.exponentialRampToValueAtTime(0.35, t + 0.03);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-        osc.connect(g).connect(this.master);
+        osc.connect(g).connect(this.effects);
         osc.start(t);
         osc.stop(t + 1);
         break;

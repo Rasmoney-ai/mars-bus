@@ -53,6 +53,9 @@ export const SUIT = {
   torsoLength: 0.56,
   // The torso turns with this share of the head's turn.
   torsoYaw: 0.5,
+  // The middle of the elbow stays at least this high above the bus floor, so
+  // the arms go over the armrests (top at 0.6, see src/marsBus.js).
+  elbowMinHeight: 0.70,
 };
 
 // --- The end of the ride ---------------------------------------------------
@@ -125,6 +128,12 @@ export const TIMELINE = {
   defaultStopSeconds: 25,
   finalStopSeconds: 25,     // hold at the base before "Turen er slut"
   tableStep: 0.02,          // resolution of the precomputed motion table
+};
+
+// --- Sound effects -----------------------------------------------------------
+// Motor hum, countdown, chimes and the landing bump (src/audio.js).
+export const EFFECTS = {
+  db: -5,                   // level of them all together (dB); 0 = as first made
 };
 
 // --- Narration (speak) -----------------------------------------------------
