@@ -30,7 +30,7 @@ Begge ligger i `fonts/` (fri licens, OFL).
 - Knapper har 8 px runde hjørner, kort 12 px. Ingen skygger eller tynde rammer om kort.
 - Valgt kort: farven fylder hele kortet, og teksten bliver mørk.
 - Planeten: lys oppe fra venstre, mørke kratere, svagt blågrønt skær og få stjerner.
-- Teksten er kort og taler til eleven: "Vælg din plads"
+- Så lidt tekst som muligt: en overskrift og knapper, ingen forklaringer. Eleverne spørger læreren, hvis de er i tvivl.
 
 ## I bussen
 

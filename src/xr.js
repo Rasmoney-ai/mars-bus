@@ -25,7 +25,7 @@ export class VRSession {
     }
     try {
       const ok = await navigator.xr.isSessionSupported('immersive-vr');
-      if (!ok) return { supported: false, message: 'Der er ingen VR-brille. Du kan se turen på skærmen.' };
+      if (!ok) return { supported: false, message: '' };
       return { supported: true, message: '' };
     } catch {
       return { supported: false, message: 'VR er ikke tilgængelig lige nu.' };
