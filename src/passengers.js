@@ -16,7 +16,7 @@
 
 import * as THREE from 'three';
 import { SEATS, SUIT } from './config.js';
-import { seatOrigin } from './bus.js';
+import { seatInfo, seatOrigin } from './bus.js';
 import { helmetParts, bakedGlove } from './suit.js';
 import { SUITS } from './suits/index.js';
 
@@ -132,6 +132,8 @@ export class PassengerView {
     this._u = new THREE.Vector3();
     this._pole = new THREE.Vector3();
     this._tmp = new THREE.Vector3();
+    this._out = new THREE.Vector3();
+    this._down = new THREE.Vector3();
   }
 
   // passengers: array of passenger data (see top of file).
@@ -153,6 +155,9 @@ export class PassengerView {
       if (!p || p.seat === ownSeat || p.seat < 1 || p.seat > MAX) continue;
       seatMatrix(p.seat, this._seat);
       this._origin.setFromMatrixPosition(this._seat);
+      // The armrest is towards the aisle; in the landing craft all seats are
+      // copies of seat 1, with the armrest on the right.
+      this._armrest = -Math.sign(seatInfo(place ? 1 : p.seat).x);
       this._seatQ.setFromRotationMatrix(this._seat);
       const set = this._origin.distanceTo(this._own) > FAR ? this.sets.far : this.sets.near;
       const head = p.head;
@@ -251,7 +256,10 @@ export class PassengerView {
       } else {
         d = Math.max(d, Math.abs(a - b) + 0.02);
         const cos = Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d)));
-        E.copy(S).addScaledVector(u, a * cos).addScaledVector(pole, a * Math.sqrt(1 - cos * cos));
+        const r = a * Math.sqrt(1 - cos * cos);
+        E.copy(S).addScaledVector(u, a * cos);
+        if (side === this._armrest) this._raiseElbow(pole, u, side, E.y - this._seat.elements[13], r);
+        E.addScaledVector(pole, r);
       }
       const k = set.arms++;
       this._segment(S, E, pole, a);
@@ -259,6 +267,23 @@ export class PassengerView {
       this._segment(E, W, pole, b);
       put(parts.forearm, k, this._m);
     }
+  }
+
+  // Swing the elbow outwards and up around the line from shoulder to wrist
+  // (direction u), just enough that it stays above the armrest. pole: the
+  // direction from that line to the elbow, changed here. y: height of the
+  // elbow's circle centre above the floor, r: its radius.
+  _raiseElbow(pole, u, side, y, r) {
+    // Level direction across the arm, pointing away from the body.
+    const out = this._out.set(-u.z, 0, u.x);
+    if (out.lengthSq() < 1e-6) return;
+    out.normalize();
+    if (out.dot(this._tmp.set(side, 0, 0).applyQuaternion(this._seatQ)) < 0) out.negate();
+    const down = this._down.crossVectors(u, out);
+    if (down.y > 0) down.negate();
+    const most = (y - SUIT.elbowMinHeight) / Math.max(1e-4, -down.y * r);
+    const c = Math.max(0, Math.min(pole.dot(down), most));
+    pole.copy(down).multiplyScalar(c).addScaledVector(out, Math.sqrt(1 - c * c));
   }
 
   // this._m = a segment from `from` to `to` (bus space): arm space -z along

@@ -329,8 +329,9 @@ export function buildMarsBus(THREE, opts = {}) {
     add('metal', BB(sx - 0.04, 0.02, sz - 0.06, sx + 0.04, 0.29, sz + 0.06));
     add('metal', BB(sx - 0.16, 0, sz - 0.16, sx + 0.16, 0.02, sz + 0.16));
     const ax = sx + aisle * 0.25;
-    add('trim', BB(ax - 0.028, 0.6, sz - 0.16, ax + 0.028, 0.645, sz + 0.22));
-    add('trim', BB(ax - 0.02, 0.42, sz + 0.16, ax + 0.02, 0.6, sz + 0.21));
+    // APP: armrest lower and shorter, so the passengers' arms go over it (was 0.6-0.645 high, from sz - 0.16)
+    add('trim', BB(ax - 0.028, 0.56, sz - 0.08, ax + 0.028, 0.6, sz + 0.22));
+    add('trim', BB(ax - 0.02, 0.42, sz + 0.16, ax + 0.02, 0.56, sz + 0.21));
     add('sign', xf(atlasPlane(0.1, 0.1, R.num(number - 1)), [sx + aisle * 0.243, 0.78, sz + 0.27], [0, aisle > 0 ? Math.PI / 2 : -Math.PI / 2, 0]));
   });
 
